@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run a command inside a Mininet host while the topology runs in the background.
+#   sudo tools/mx st1 ping -c 2 10.77.10.12
+#   sudo tools/mx st1 curl -s 10.77.10.12/id
+h="$1"; shift
+pid=$(pgrep -f "mininet:${h}$" | head -1)
+[ -z "$pid" ] && { echo "host $h not running (make up?)"; exit 1; }
+exec mnexec -a "$pid" "$@"

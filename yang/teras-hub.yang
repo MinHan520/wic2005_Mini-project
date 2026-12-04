@@ -1,0 +1,297 @@
+module teras-hub {
+  yang-version 1.1;
+  namespace "urn:wic2005:teras-hub";
+  prefix th;
+
+  import ietf-inet-types { prefix inet; }
+  import ietf-yang-types { prefix yang; }
+
+  organization "WIC2005 Group - Teras Hub";
+  contact "Min Han (C1 intent/YANG + pipeline)";
+  description
+    "Desired state of the Teras Hub network.
+
+     Teras Hub is a shared innovation hub with three tenants:
+       - startup  : start-up companies renting desks
+       - research : university research groups
+       - building : building systems (e.g. CCTV, door access)
+
+     Group address block: 10.77.0.0/16 and fd00:4077::/32.
+
+     Rules are checked in two layers:
+       1. YANG (this file)  - structure, types and rules XPath can express
+       2. net.py check      - rules that need maths YANG cannot do
+                              (e.g. 'is this prefix inside 10.77.0.0/16?')";
+
+  revision 2026-12-05 {
+    description
+      "C1: moved client rules from Python into YANG (required tenants,
+       shared startup/research prefixes, hosts on leaves only, uplinks
+       must be linked); added unique IPv6 per tenant; added groupings,
+       descriptions, units and error-app-tags.";
+  }
+  revision 2026-11-29 { description "First version."; }
+
+  /* ================================================================
+     Types: every address must sit inside OUR block.
+     Note: patterns only check the text. The exact subnet check
+     (e.g. rejecting 10.77.0.0/8) is done in net.py check.
+     ================================================================ */
+
+  typedef our-v4-prefix {
+    type inet:ipv4-prefix { pattern '10\.77\..*'; }
+    description "An IPv4 prefix in the group block 10.77.0.0/16.";
+  }
+  typedef our-v4-address {
+    type inet:ipv4-address { pattern '10\.77\..*'; }
+    description "An IPv4 address in the group block 10.77.0.0/16.";
+  }
+  typedef our-v6-prefix {
+    type inet:ipv6-prefix { pattern '[fF][dD]00:4077:.*'; }
+    description "An IPv6 prefix in the group block fd00:4077::/32.";
+  }
+  typedef our-v6-address {
+    type inet:ipv6-address { pattern '[fF][dD]00:4077:.*'; }
+    description "An IPv6 address in the group block fd00:4077::/32.";
+  }
+  typedef port-number {
+    type uint16 { range "1..1000"; }
+    description "An OpenFlow port number on a switch.";
+  }
+
+  /* ================================================================
+     Groupings: shared building blocks
+     ================================================================ */
+
+  grouping dual-stack-prefix {
+    description "The IPv4 + IPv6 prefix pair a tenant owns.";
+    leaf ipv4-prefix {
+      type our-v4-prefix;
+      mandatory true;
+      description "Tenant IPv4 subnet, e.g. 10.77.10.0/24.";
+    }
+    leaf ipv6-prefix {
+      type our-v6-prefix;
+      mandatory true;
+      description "Tenant IPv6 subnet, e.g. fd00:4077:10::/64.";
+    }
+  }
+
+  grouping dual-stack-address {
+    description "The IPv4 + IPv6 address pair a host uses.";
+    leaf ipv4 {
+      type our-v4-address;
+      mandatory true;
+      description "Host IPv4 address, inside its tenant's ipv4-prefix.";
+    }
+    leaf ipv6 {
+      type our-v6-address;
+      mandatory true;
+      description "Host IPv6 address, inside its tenant's ipv6-prefix.";
+    }
+  }
+
+  /* ================================================================
+     The network
+     ================================================================ */
+
+  container network {
+    description "Everything the pipeline deploys to the Teras Hub network.";
+
+    /* ---- client rules that span several tenants ---- */
+
+    must "tenant[name='startup'] and tenant[name='research'] "
+       + "and tenant[name='building']" {
+      error-message
+        "Teras Hub needs the startup, research and building tenants "
+      + "(client: they cannot be removed)";
+      error-app-tag "teras-tenant-missing";
+    }
+    must "not(tenant[name='startup'] and tenant[name='research']) or "
+       + "(tenant[name='startup']/ipv4-prefix = tenant[name='research']/ipv4-prefix "
+       + "and tenant[name='startup']/ipv6-prefix = tenant[name='research']/ipv6-prefix)" {
+      error-message
+        "startup and research must share the same IPv4 and IPv6 prefixes "
+      + "(client: overlapping address space, kept apart by tenant tags)";
+      error-app-tag "teras-shared-prefix";
+    }
+
+    list tenant {
+      key name;
+      unique tag;
+      min-elements 3;
+      description "A customer group of the hub. Tenants are kept apart by tag.";
+
+      leaf name {
+        type string { length "1..16"; }
+        description "Tenant name, e.g. startup, research, building.";
+      }
+      leaf tag {
+        type uint16 { range "2..4094"; }
+        mandatory true;
+        units "802.1Q VLAN ID";
+        description
+          "Tenant ID carried across the underlay as an 802.1Q tag.
+           Must be different for every tenant.";
+      }
+      uses dual-stack-prefix;
+      leaf isolated {
+        type boolean;
+        default false;
+        description
+          "true = no other tenant may ever reach this one.
+           Building systems (CCTV, door access) must always be isolated.";
+      }
+      must "name != 'building' or isolated = 'true'" {
+        error-message "The building tenant must have isolated: true";
+        error-app-tag "teras-building-not-isolated";
+      }
+    }
+
+    list switch {
+      key name;
+      unique dpid;
+      description "An OpenFlow switch: a core switch or a leaf switch.";
+
+      leaf name {
+        type string { pattern 's[0-9]+'; }
+        description "Mininet switch name, e.g. s1.";
+      }
+      leaf dpid {
+        type uint32 { range "1..max"; }
+        mandatory true;
+        description "OpenFlow datapath ID the controller sees.";
+      }
+      leaf role {
+        type enumeration {
+          enum core { description "Joins the leaves. No hosts."; }
+          enum leaf { description "Hosts connect here. Two uplinks to core."; }
+        }
+        mandatory true;
+        description "Switch role in the leaf-core underlay.";
+      }
+      leaf uplink-primary {
+        when "../role = 'leaf'";
+        type port-number;
+        description "Leaf port used towards the core in normal operation.";
+      }
+      leaf uplink-backup {
+        when "../role = 'leaf'";
+        type port-number;
+        description "Leaf port used towards the core when the primary fails.";
+      }
+      must "role = 'core' or (uplink-primary and uplink-backup)" {
+        error-message "A leaf switch needs uplink-primary and uplink-backup";
+        error-app-tag "teras-leaf-uplinks";
+      }
+      must "role = 'core' or uplink-primary != uplink-backup" {
+        error-message "uplink-primary and uplink-backup must be different ports";
+        error-app-tag "teras-leaf-uplinks";
+      }
+      must "role = 'core' or "
+         + "../link[(a = current()/name and a-port = current()/uplink-primary) "
+         + "or (b = current()/name and b-port = current()/uplink-primary)]" {
+        error-message "A leaf's uplink-primary port has no link";
+        error-app-tag "teras-uplink-unlinked";
+      }
+      must "role = 'core' or "
+         + "../link[(a = current()/name and a-port = current()/uplink-backup) "
+         + "or (b = current()/name and b-port = current()/uplink-backup)]" {
+        error-message "A leaf's uplink-backup port has no link";
+        error-app-tag "teras-uplink-unlinked";
+      }
+    }
+
+    list link {
+      key "a a-port";
+      description "A cable between two switch ports.";
+
+      leaf a {
+        type leafref { path "../../switch/name"; }
+        description "Switch at end A.";
+      }
+      leaf a-port {
+        type port-number;
+        description "Port on switch A.";
+      }
+      leaf b {
+        type leafref { path "../../switch/name"; }
+        mandatory true;
+        description "Switch at end B.";
+      }
+      leaf b-port {
+        type port-number;
+        mandatory true;
+        description "Port on switch B.";
+      }
+      leaf purpose {
+        type enumeration {
+          enum primary { description "Carries traffic in normal operation."; }
+          enum backup  { description "Takes over when the primary fails."; }
+        }
+        mandatory true;
+        description "Whether this link is the primary or the backup path.";
+      }
+      must "a != b" {
+        error-message "A link cannot connect a switch to itself";
+        error-app-tag "teras-link-loop";
+      }
+    }
+
+    list host {
+      key name;
+      unique "switch port";          /* one host per switch port            */
+      unique mac;                    /* MACs must never repeat              */
+      unique "tenant ipv4";          /* same IP allowed only across tenants */
+      unique "tenant ipv6";
+      description "An end device (Mininet host) belonging to one tenant.";
+
+      leaf name {
+        type string { length "1..9"; }
+        description
+          "Mininet host name. Max 9 characters so the interface name
+           (e.g. h1-eth0) stays within Linux's 15-character limit.";
+      }
+      leaf tenant {
+        type leafref { path "../../tenant/name"; }
+        mandatory true;
+        description "The tenant this host belongs to.";
+      }
+      leaf switch {
+        type leafref { path "../../switch/name"; }
+        mandatory true;
+        description "The leaf switch this host plugs into.";
+      }
+      leaf port {
+        type port-number;
+        mandatory true;
+        description "The switch port this host plugs into.";
+      }
+      leaf mac {
+        type yang:mac-address;
+        mandatory true;
+        description "Host MAC. Quote it in YAML, e.g. \"00:00:00:00:00:01\".";
+      }
+      uses dual-stack-address;
+
+      must "../switch[name = current()/switch]/role = 'leaf'" {
+        error-message "Hosts can only connect to leaf switches";
+        error-app-tag "teras-host-on-core";
+      }
+      must "not(../switch[name = current()/switch]"
+         + "[uplink-primary = current()/port or uplink-backup = current()/port])" {
+        error-message "A host cannot use a leaf's uplink port";
+        error-app-tag "teras-host-on-uplink";
+      }
+    }
+
+    /* ================================================================
+       EXTENSION POINT - C2, C3, C5, C6 owners:
+       add your own leaves / lists here (or inside the lists above)
+       in your own commit. Give every node a description.
+       Before pushing, run:
+         yanglint yang/teras-hub.yang
+         python3 <folder>/net.py check      -> must print CHECK OK
+       ================================================================ */
+  }
+}

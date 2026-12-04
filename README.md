@@ -2,7 +2,13 @@
 ## Teras Hub Network (WIC2005 Mini-Project)
 
 ### Rebuild everything from scratch
-make rebuild
+Start Ryu first (Step 5), then inside the course container (Step 6):
+```bash
+apt-get update && apt-get install -y make   # once per new course container
+make setup      # once per new course container
+make rebuild    # check -> controller check -> Mininet -> apply -> failover watcher -> verify
+```
+Daily change workflow after editing `intent/teras-hub.yaml`: `make deploy`
 
 ### Address block
 - Owner (lowest student ID): SAAD AHMED PATHAN (22114077/1)
@@ -13,9 +19,20 @@ make rebuild
 | Member | Matric Number | Area |
 |---|---|---|
 | Min Han (Leader) | 23005016 | C1 Intent + schema, C4 Pipeline |
-| Adith | 23061484 | C2 Underlay and tenants |
-| Huang Jie | 23004939 | C3 One job two ways (failover) |
-| Saad | 22114077 | C5 Monitoring + auto-fix, C6 Security |
+| Huang Jie | 23004939 | C2 Underlay and tenants |
+| Saad | 22114077 | C3 One job two ways (failover) |
+| Adith | 23061484 | C5 Monitoring + auto-fix, C6 Security |
+
+### Working rules
+- Meetings: <day/time>; notes in `docs/meetings.md`
+- Disputes: area owner proposes; majority vote; tie -> leader decides; recorded in an ADR
+- `git pull` before you start, every time
+- Small commits: one file or one feature each, message says what and why
+- Commit on the day you do the work (no back-dating); commit each ADR on the day the decision is made
+- Only Min edits `pipeline/`, `intent/`, `yang/` - ask him (or open a pull request) for changes there
+- Never commit passwords or tokens (run `make hooks` once - it blocks them)
+
+---
 
 ### Step 5 — Install tools & start the controller
 
@@ -52,7 +69,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install pyyaml pyang
 yanglint --version                          # newer version (e.g. 6.x) is OK
 ```
-> Don't use `sudo` with `brew`.
+> Don't use `sudo` with `brew`. `.venv/` is in `.gitignore` - never commit it.
 
 **2. Run Ryu in Docker** (Ryu breaks on Python ≥ 3.10, so we use Python 3.9)
 
@@ -89,12 +106,13 @@ You need **3 terminals**:
 |---|---|---|
 | ① Ryu | `root@<id>:/#` | Controller from Step 5 — leave it running |
 | ② Mininet | `root@<id>:/lab#` → `mininet>` | The network |
-| ③ Your machine | `...%` or `$` | `curl` checks |
+| ③ Your machine | `...%` or `$` | `curl` checks, `git` |
 
 **1. Start the course container** (terminal ②, from the project folder)
 ```bash
-docker run -it --rm --privileged -v "${PWD}:/lab" -w /lab firdaussahran/netlab-mininet:1.0
+docker run -it --rm --privileged -p 9000:9000 -v "${PWD}:/lab" -w /lab firdaussahran/netlab-mininet:1.0
 ```
+> `-p 9000:9000` lets you open the C5 dashboard at http://localhost:9000 on your Mac.
 
 **2. Start Mininet, pointing at Ryu** (terminal ②, you are root — no `sudo`)
 ```bash
@@ -113,3 +131,133 @@ curl -s localhost:8080/stats/flow/1       # expect: {"1": []}
 - `pingall` fails at this point — expected, no forwarding rules yet.
 
 **Stop:** `exit` at `mininet>`, then `exit` again to leave the container.
+
+---
+
+### Step 7 — Prepare the course container (every time you start it)
+
+The course container is started with `--rm`, so installed tools are lost on exit.
+In terminal ② (prompt `root@...:/lab#`):
+```bash
+apt-get update && apt-get install -y make   # the course image has no make
+make setup
+```
+Expect:
+```text
+yanglint: yanglint ...
+pyyaml:   6.x
+Controller IP for Mininet: 192.168.65.254     (your number may differ)
+Controller API OK at http://host.docker.internal:8080
+```
+- The Makefile finds Ryu through `host.docker.internal` automatically (no exports needed).
+- If yanglint can't be installed in the container, run `make check` on your Mac instead (Option B tools).
+
+### Step 8 — Run the Teras Hub network
+
+Needs Ryu running (Step 5) and terminal ② inside the course container:
+```bash
+make rebuild
+```
+Expected last line: `VERIFY OK  36/36 tests passed`.
+
+Useful commands:
+```bash
+make plan                                   # what would change (exit 2 = manual change found)
+make deploy                                 # check -> plan -> apply -> verify
+tools/mx st1 curl -s 10.77.10.12/id         # run a command inside Mininet host st1 -> "st2"
+ovs-ofctl -O OpenFlow13 dump-flows s3       # flows on leaf1
+make down                                   # stop Mininet, watcher, monitor
+```
+
+---
+
+### Project status and who works on what next
+
+Starter files: Min shares `teras-hub-starter.zip` (not in the repo). Use the **latest** copy
+(its `tools/` folder must contain `container_setup.sh`). On your Mac:
+```bash
+cd ~/Downloads && unzip -o teras-hub-starter.zip        # gives ~/Downloads/teras-hub/
+S="$HOME/Downloads/teras-hub"                           # use $S in the cp commands below
+ls "$S/tools"                                           # must list container_setup.sh
+```
+> `S` is forgotten when the terminal closes - set it again each session.
+> Copy files on the **Mac** (the container cannot see Downloads); test them in the **container**.
+Each member copies **only their own files** from `$S`, tests them, and commits them one at a time.
+
+| # | Who | Commit (files from `$S`) | Needs first | Status |
+|---|---|---|---|---|
+| 1 | Min | `README.md`, `.gitignore` | - | ✅ done |
+| 2 | Min | `intent/teras-hub.yaml`, `yang/teras-hub.yang` | 1 | ✅ done |
+| 3 | Min | `pipeline/net.py` | 2 | ✅ done |
+| 4 | Min | `tests/bad-intent/*.yaml`, `tests/test_bad_intent.sh` | 3 | next |
+| 5 | Min | `docs/adr/000-template.md`, `docs/adr/001-c1-intent-schema.md` | 4 | next |
+| 6 | Min | `Makefile`, `tools/mx`, `tools/container_setup.sh`, `tests/fake_controller.py` | 3 | ✅ done |
+| 7 | Huang Jie | `topo/teras.py` | 6 | **start now** |
+| - | Min + Huang Jie | **first `make rebuild` together**, fix anything that breaks | 7 | [ ] |
+| 8 | Huang Jie | `tests/test_backup_path.sh` | 7 | [ ] |
+| 9 | Saad | `tools/failover_watch.py` | 7 | [ ] |
+| 10 | Saad | `tools/l2_mode.py`, `tests/measure_failover.sh` | 9 | [ ] |
+| 11 | Adith | `tools/hooks/pre-commit`, `tests/test_secret_hook.sh` | 1 | [ ] |
+| 12 | Adith | `monitor/monitor.py` | 7 | [ ] |
+| 13 | Adith | `tests/test_port_security.sh` | 7 | [ ] |
+| 14 | Min | `docs/adr/003-c4-pipeline.md` (with real outputs) | first rebuild | [ ] |
+| 15 | each owner | ADR-002 (Huang Jie), ADR-004 (Saad), ADR-005 + 006 (Adith) - after testing | their tests | [ ] |
+
+**What each member can do right now (before Mininet runs):**
+- **Huang Jie (C2):** Steps 5-7 on your machine; draw the topology diagram for the 11 Dec review (4 switches, 6 hosts, 2 paths, tenant tags); read `topo/teras.py`.
+- **Saad (C3):** Steps 5-7; try the failover watcher offline against the fake controller (below); read about RSTP for ADR-004.
+- **Adith (C5+C6):** Steps 5-7; commit #11 now (no dependency) and run `bash tests/test_secret_hook.sh`; draft the threat table for the report.
+
+**Offline testing without Mininet (course container ②, any member):**
+```bash
+python3 tests/fake_controller.py &            # pretends to be Ryu with switches 1-4
+TERAS_API=http://127.0.0.1:8080 python3 pipeline/net.py apply      # +47 add
+TERAS_API=http://127.0.0.1:8080 python3 tools/failover_watch.py    # Saad: watcher
+curl -X POST localhost:8080/fake/link -d '{"dpid":3,"port":1,"up":false}'   # cut a link -> path backup
+kill %1
+```
+(Inside the container `127.0.0.1` is the container itself, so this does not clash with the real Ryu.)
+
+**How to commit one file (everyone):**
+```bash
+# Mac terminal ③
+git pull
+mkdir -p <folder> && cp "$S/<folder>/<file>" <folder>/
+# Course container ②: test it (see the guide for your part)
+# Mac terminal ③
+git add <folder>/<file>
+git commit -m "C<n>: <what it does>"
+git push
+```
+
+**Which terminal for what:**
+| Prompt | Terminal | Use for |
+|---|---|---|
+| `root@...:/#` | ① Ryu | Leave it running |
+| `root@...:/lab#` | ② Course container | `make ...`, `python3 ...`, tests |
+| `you@Mac ... %` | ③ Mac | `git`, `cp` from the starter zip, `curl` |
+
+> Don't run `python3`/`make setup` on the Mac - the Mac's Python may differ; the container is the same for everyone.
+
+Detailed guide per member (commands + reasoning): <link to the shared Build Guide>
+
+---
+
+### Repo map
+| Path | What | Owner |
+|---|---|---|
+| `intent/teras-hub.yaml` | Desired state - the ONLY place to change the network | Min |
+| `yang/teras-hub.yang` | Schema that rejects bad intent | Min |
+| `pipeline/net.py` | check -> plan -> apply -> verify | Min |
+| `Makefile` | `setup`, `rebuild`, `deploy` and helpers | Min |
+| `topo/teras.py` | Mininet topology built from the intent | Huang Jie |
+| `tools/failover_watch.py`, `tools/l2_mode.py` | C3 OpenFlow failover / traditional VLAN + RSTP | Saad |
+| `monitor/monitor.py` | C5 dashboard (port 9000) + auto-fix | Adith |
+| `tools/hooks/pre-commit` | C6 secret blocking (`make hooks`) | Adith |
+| `tests/` | bad-intent files, fake controller, test scripts | each owner |
+| `docs/adr/` | Decision records (6+) | each owner |
+
+### AI use
+| Tool | What it did |
+|---|---|
+| Claude (Anthropic) | Drafted the first version of the YANG model, pipeline, topology, failover, monitor and security scripts and the setup guide; we reviewed, ran, tested and changed them, and all results come from our own runs |

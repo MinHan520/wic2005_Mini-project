@@ -1,0 +1,28 @@
+# Teras Hub desired state. Change the network ONLY by editing this file
+# and running:  make deploy
+network:
+  tenant:
+    - {name: startup,  tag: 1010, ipv4-prefix: 10.77.10.0/24, ipv6-prefix: "fd00:4077:10::/64"}
+    - {name: research, tag: 1020, ipv4-prefix: 10.77.10.0/24, ipv6-prefix: "fd00:4077:10::/64"}  # shared on purpose
+    - {name: building, tag: 1030, ipv4-prefix: 10.77.30.0/24, ipv6-prefix: "fd00:4077:30::/64", isolated: true}
+
+  switch:
+    - {name: s1, dpid: 1, role: core}                                        # core1 (primary path)
+    - {name: s2, dpid: 2, role: core}                                        # core2 (backup path)
+    - {name: s3, dpid: 3, role: leaf, uplink-primary: 1, uplink-backup: 2}   # leaf1
+    - {name: s4, dpid: 4, role: leaf, uplink-primary: 1, uplink-backup: 2}   # leaf2
+
+  link:
+    - {a: s3, a-port: 1, b: s1, b-port: 1, purpose: primary}
+    - {a: s3, a-port: 2, b: s2, b-port: 1, purpose: backup}
+    - {a: s4, a-port: 1, b: s1, b-port: 2, purpose: primary}
+    - {a: s4, a-port: 2, b: s2, b-port: 2, purpose: backup}
+
+  host:
+    # names stay short: Linux interface names ("st1-eth0") max 15 chars
+    - {name: st1,   tenant: startup,  switch: s3, port: 11, mac: "02:77:10:00:00:11", ipv4: 10.77.10.11, ipv6: "fd00:4077:10::11"}
+    - {name: rs1,   tenant: research, switch: s3, port: 12, mac: "02:77:20:00:00:11", ipv4: 10.77.10.11, ipv6: "fd00:4077:10::11"}
+    - {name: st2,   tenant: startup,  switch: s4, port: 11, mac: "02:77:10:00:00:12", ipv4: 10.77.10.12, ipv6: "fd00:4077:10::12"}
+    - {name: rs2,   tenant: research, switch: s4, port: 12, mac: "02:77:20:00:00:12", ipv4: 10.77.10.12, ipv6: "fd00:4077:10::12"}
+    - {name: cctv1, tenant: building, switch: s4, port: 21, mac: "02:77:30:00:00:21", ipv4: 10.77.30.21, ipv6: "fd00:4077:30::21"}
+    - {name: door1, tenant: building, switch: s4, port: 22, mac: "02:77:30:00:00:22", ipv4: 10.77.30.22, ipv6: "fd00:4077:30::22"}

@@ -1,14 +1,50 @@
+
 #!/usr/bin/env python3
 
+import ipaddress
 import os
 import shlex
-import signal
 import sys
 import time
+from pathlib import Path
+
+import yaml
 
 from mininet.net import Mininet
 from mininet.node import OVSSwitch, RemoteController
 from mininet.topo import Topo
+
+
+# ============================================================
+# Load network intent
+# ============================================================
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+INTENT_FILE = PROJECT_ROOT / 'intent' / 'teras-hub.yaml'
+
+
+def load_intent():
+
+    if not INTENT_FILE.is_file():
+        raise FileNotFoundError(
+            f'Network intent not found: {INTENT_FILE}'
+        )
+
+    with open(INTENT_FILE, 'r', encoding='utf-8') as f:
+        config = yaml.safe_load(f)
+
+    if not isinstance(config, dict) or 'network' not in config:
+        raise ValueError('Invalid network intent YAML')
+
+    network = config['network']
+
+    for section in ('tenant', 'switch', 'link', 'host'):
+        if not isinstance(network.get(section), list):
+            raise ValueError(
+                f'Network intent must contain a list: {section}'
+            )
+
+    return network
 
 
 # ============================================================
@@ -17,101 +53,124 @@ from mininet.topo import Topo
 
 class TerasTopo(Topo):
 
+    def __init__(self, intent):
+
+        self.intent = intent
+        super().__init__()
+
     def build(self):
 
-        # Core switches
-        s1 = self.addSwitch(
-            's1',
-            dpid='0000000000000001',
-            protocols='OpenFlow13',
-            failMode='secure'
-        )
-
-        s2 = self.addSwitch(
-            's2',
-            dpid='0000000000000002',
-            protocols='OpenFlow13',
-            failMode='secure'
-        )
-
-        # Leaf switches
-        s3 = self.addSwitch(
-            's3',
-            dpid='0000000000000003',
-            protocols='OpenFlow13',
-            failMode='secure'
-        )
-
-        s4 = self.addSwitch(
-            's4',
-            dpid='0000000000000004',
-            protocols='OpenFlow13',
-            failMode='secure'
-        )
+        switches = {}
+        tenants = {
+            tenant['name']: tenant
+            for tenant in self.intent['tenant']
+        }
 
         # ----------------------------------------------------
-        # Inter-switch links
+        # Create switches
         # ----------------------------------------------------
 
-        # Primary path: s3 -> s1 -> s4
-        self.addLink(s3, s1, port1=1, port2=1)
-        self.addLink(s4, s1, port1=1, port2=2)
+        for switch in self.intent['switch']:
 
-        # Backup path: s3 -> s2 -> s4
-        self.addLink(s3, s2, port1=2, port2=1)
-        self.addLink(s4, s2, port1=2, port2=2)
+            name = switch['name']
+            dpid = f"{int(switch['dpid']):016x}"
 
-        # ----------------------------------------------------
-        # Hosts attached to s3
-        # ----------------------------------------------------
-
-        st1 = self.addHost(
-            'st1',
-            mac='02:77:10:00:00:11',
-            ip='10.77.10.11/24'
-        )
-
-        rs1 = self.addHost(
-            'rs1',
-            mac='02:77:20:00:00:11',
-            ip='10.77.10.11/24'
-        )
-
-        self.addLink(st1, s3, port2=11)
-        self.addLink(rs1, s3, port2=12)
+            switches[name] = self.addSwitch(
+                name,
+                dpid=dpid,
+                protocols='OpenFlow13',
+                failMode='secure'
+            )
 
         # ----------------------------------------------------
-        # Hosts attached to s4
+        # Create inter-switch links
         # ----------------------------------------------------
 
-        st2 = self.addHost(
-            'st2',
-            mac='02:77:10:00:00:12',
-            ip='10.77.10.12/24'
-        )
+        for link in self.intent['link']:
 
-        rs2 = self.addHost(
-            'rs2',
-            mac='02:77:20:00:00:12',
-            ip='10.77.10.12/24'
-        )
+            a = link['a']
+            b = link['b']
 
-        cctv1 = self.addHost(
-            'cctv1',
-            mac='02:77:30:00:00:21',
-            ip='10.77.30.21/24'
-        )
+            if a not in switches or b not in switches:
+                raise ValueError(
+                    f"Link references unknown switch: {a} - {b}"
+                )
 
-        door1 = self.addHost(
-            'door1',
-            mac='02:77:30:00:00:22',
-            ip='10.77.30.22/24'
-        )
+            self.addLink(
+                switches[a],
+                switches[b],
+                port1=int(link['a-port']),
+                port2=int(link['b-port'])
+            )
 
-        self.addLink(st2, s4, port2=11)
-        self.addLink(rs2, s4, port2=12)
-        self.addLink(cctv1, s4, port2=21)
-        self.addLink(door1, s4, port2=22)
+        # ----------------------------------------------------
+        # Create hosts and attach them to switches
+        # ----------------------------------------------------
+
+        for host in self.intent['host']:
+
+            name = host['name']
+            tenant_name = host['tenant']
+            switch_name = host['switch']
+
+            if tenant_name not in tenants:
+                raise ValueError(
+                    f"Host {name} references unknown tenant "
+                    f"{tenant_name}"
+                )
+
+            if switch_name not in switches:
+                raise ValueError(
+                    f"Host {name} references unknown switch "
+                    f"{switch_name}"
+                )
+
+            tenant = tenants[tenant_name]
+
+            # Obtain subnet prefix lengths from tenant configuration.
+            ipv4_network = ipaddress.ip_network(
+                tenant['ipv4-prefix']
+            )
+
+            ipv6_network = ipaddress.ip_network(
+                tenant['ipv6-prefix']
+            )
+
+            # Validate host addresses and add their subnet masks.
+            ipv4 = ipaddress.ip_address(host['ipv4'])
+            ipv6 = ipaddress.ip_address(host['ipv6'])
+
+            if ipv4 not in ipv4_network:
+                raise ValueError(
+                    f"{name}: IPv4 address {ipv4} is outside "
+                    f"{ipv4_network}"
+                )
+
+            if ipv6 not in ipv6_network:
+                raise ValueError(
+                    f"{name}: IPv6 address {ipv6} is outside "
+                    f"{ipv6_network}"
+                )
+
+            node = self.addHost(
+                name,
+                mac=host['mac'],
+                ip=f'{ipv4}/{ipv4_network.prefixlen}'
+            )
+
+            # Host port is connected to the configured switch port.
+            self.addLink(
+                node,
+                switches[switch_name],
+                port2=int(host['port'])
+            )
+
+        print(
+            f"Topology loaded: "
+            f"{len(switches)} switches, "
+            f"{len(self.intent['host'])} hosts, "
+            f"{len(self.intent['link'])} links"
+        )
 
 
 # ============================================================
@@ -132,6 +191,7 @@ HOSTNAME = sys.argv[1]
 class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
+
         if self.path != "/id":
             self.send_error(404)
             return
@@ -152,11 +212,13 @@ class DualStackServer(ThreadingHTTPServer):
     address_family = socket.AF_INET6
 
     def server_bind(self):
+
         self.socket.setsockopt(
             socket.IPPROTO_IPV6,
             socket.IPV6_V6ONLY,
             0
         )
+
         super().server_bind()
 
 
@@ -165,34 +227,40 @@ server.serve_forever()
 '''
 
 
-def start_identity_services(net):
+def start_identity_services(net, intent):
 
-    # Mininet hosts share the filesystem, so one script is sufficient.
+    # Mininet hosts share the filesystem.
     server_file = '/tmp/teras_id_server.py'
 
-    with open(server_file, 'w') as f:
+    with open(server_file, 'w', encoding='utf-8') as f:
         f.write(ID_SERVER)
 
-    ipv6_addresses = {
-        'st1': 'fd00:4077:10::11',
-        'rs1': 'fd00:4077:10::11',
-        'st2': 'fd00:4077:10::12',
-        'rs2': 'fd00:4077:10::12',
-        'cctv1': 'fd00:4077:30::21',
-        'door1': 'fd00:4077:30::22',
+    tenants = {
+        tenant['name']: tenant
+        for tenant in intent['tenant']
     }
 
-    for name, ipv6 in ipv6_addresses.items():
+    for host_config in intent['host']:
+
+        name = host_config['name']
+        tenant = tenants[host_config['tenant']]
 
         host = net.get(name)
         interface = host.defaultIntf().name
 
-        # Configure the host's IPv6 address.
-        host.cmd(
-            f'ip -6 addr add {ipv6}/64 dev {interface}'
+        ipv6_network = ipaddress.ip_network(
+            tenant['ipv6-prefix']
         )
 
-        # Start an HTTP service on port 80.
+        ipv6 = ipaddress.ip_address(host_config['ipv6'])
+
+        # Configure IPv6 directly from the YAML intent.
+        host.cmd(
+            f'ip -6 addr add {ipv6}/{ipv6_network.prefixlen} '
+            f'dev {interface}'
+        )
+
+        # Start HTTP identity service on port 80.
         command = (
             f'python3 {server_file} {shlex.quote(name)} '
             f'> /tmp/teras_id_{name}.log 2>&1 &'
@@ -200,7 +268,10 @@ def start_identity_services(net):
 
         host.cmd(command)
 
-    print('Identity services started on all six hosts')
+    print(
+        f"Identity services started on "
+        f"{len(intent['host'])} hosts"
+    )
 
 
 # ============================================================
@@ -219,10 +290,16 @@ def main():
 
     controller_port = 6653
 
+    try:
+        intent = load_intent()
+    except Exception as error:
+        sys.exit(f'ERROR loading network intent: {error}')
+
     print('Starting Teras Hub topology...')
+    print(f'Network intent: {INTENT_FILE}')
     print(f'Connecting to Ryu at {controller_ip}:{controller_port}')
 
-    topo = TerasTopo()
+    topo = TerasTopo(intent)
 
     net = Mininet(
         topo=topo,
@@ -245,7 +322,7 @@ def main():
 
         print('Mininet network started')
 
-        start_identity_services(net)
+        start_identity_services(net, intent)
 
         print('Teras Hub topology is running.')
         print('Press Ctrl+C to stop.')

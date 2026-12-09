@@ -1,6 +1,7 @@
 # ADR-004: Failover method for Teras Hub
 
-- **Status:** Proposed; clean measurements recorded, final verification pending
+- **Status:** Proposed; implementation and verification complete, decision
+  pending review
 - **Date:** 2026-12-09
 - **Owner:** Saad
 
@@ -48,9 +49,9 @@ observed ranges were 11-15 ms for RSTP and 1133-1150 ms for OpenFlow. This
 suggests faster RSTP recovery in this topology and setup, but only three samples
 were collected per method; it is not evidence that the same difference will
 hold under other loads or topologies. A lost one-packet probe can add roughly
-one second because of its timeout. The script completed its cleanup, and the
-final pipeline apply reported no remaining changes; run `make verify` before
-finalizing this ADR.
+one second because of its timeout. The script completed its cleanup, the final
+pipeline apply reported no remaining changes, and `make verify` passed all 36
+checks.
 
 Choose based on recovery performance and operational needs, including
 controller dependence and keeping policy in the intent pipeline, before

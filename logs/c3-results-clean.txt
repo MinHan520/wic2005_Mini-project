@@ -1,0 +1,33 @@
+C3 failover comparison: recovery is the time until a one-packet ping succeeds.
+Resolution is limited by the 1-second ping timeout and polling interval.
+Raw service logs: logs/failover-measure.log and logs/l2-measure.log
+CONTROLLER OK at http://host.docker.internal:8080
+python3 pipeline/net.py apply
+PLAN  path=primary  +0 add   -0 remove   ~0 replace   !0 manual   (0 changes)
+APPLY DONE  path=primary  remaining changes after apply: 0
+
+[openflow] sample 1/3: establishing primary-path baseline
+Cutting the primary s3-s1 link...
+RESULT mode=openflow sample=1 recovery_ms=1131
+
+[openflow] sample 2/3: establishing primary-path baseline
+Cutting the primary s3-s1 link...
+RESULT mode=openflow sample=2 recovery_ms=1129
+
+[openflow] sample 3/3: establishing primary-path baseline
+Cutting the primary s3-s1 link...
+RESULT mode=openflow sample=3 recovery_ms=1145
+
+[rstp] sample 1/3: establishing primary-path baseline
+Cutting the primary s3-s1 link...
+RESULT mode=rstp sample=1 recovery_ms=1157
+
+[rstp] sample 2/3: establishing primary-path baseline
+Cutting the primary s3-s1 link...
+RESULT mode=rstp sample=2 recovery_ms=1129
+
+[rstp] sample 3/3: establishing primary-path baseline
+ERROR: L2/RSTP mode did not become active.
+python3 pipeline/net.py apply
+PLAN  path=primary  +0 add   -0 remove   ~0 replace   !0 manual   (0 changes)
+APPLY DONE  path=primary  remaining changes after apply: 0

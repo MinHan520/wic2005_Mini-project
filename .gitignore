@@ -1,0 +1,12 @@
+# Secrets (just in case, currently not used)
+.env
+.env.*
+*.token
+*.pem
+*.key
+
+# Local tools and OS junk
+.venv/
+__pycache__/
+*.pyc
+.DS_Store

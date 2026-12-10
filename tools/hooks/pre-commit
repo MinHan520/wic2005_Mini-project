@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# C6: stop secrets (passwords, tokens, private keys) from ever being committed.
+# Install once per clone:   git config core.hooksPath tools/hooks
+# Skips its own files and the redacted test evidence (they contain example secrets on purpose).
+PATTERN='(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(password|passwd|secret|token|api[_-]?key)[[:space:]]*[:=][[:space:]]*["'"'"']?[^[:space:]"'"'"']{6,})'
+hits=$(git diff --cached -U0 --no-color -- . ':(exclude)tools/hooks/*' ':(exclude)tests/test_secret_hook.sh' ':(exclude)docs/evidence/c6-secret-hook.txt' | grep '^+' | grep -v '^+++' | grep -inE "$PATTERN")
+if [ -n "$hits" ]; then
+  echo "COMMIT BLOCKED: this looks like a secret:"
+  echo "$hits" | cut -c1-120 | sed 's/^/  /'
+  echo "Put it in .env (git-ignored) and read it from the environment instead."
+  exit 1
+fi
+exit 0

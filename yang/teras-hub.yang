@@ -22,7 +22,12 @@ module teras-hub {
        1. YANG (this file)  - structure, types and rules XPath can express
        2. net.py check      - rules that need maths YANG cannot do
                               (e.g. 'is this prefix inside 10.77.0.0/16?')";
-
+  
+  revision 2026-12-10 {
+    description
+      "C6: added security/port-security so port security can be
+       switched on or off through the intent (default true).";
+  }
   revision 2026-12-05 {
     description
       "C1: moved client rules from Python into YANG (required tenants,
@@ -98,8 +103,17 @@ module teras-hub {
   container network {
     description "Everything the pipeline deploys to the Teras Hub network.";
 
+    container security {
+      description "C6 protections that the renderer builds into the flows.";
+      leaf port-security {
+        description
+          "Accept only the host's own MAC (and its own IP in ARP) on each
+           host port. Stops MAC and ARP spoofing at the first switch.";
+        type boolean;
+        default true;
+      }
+    }
     /* ---- client rules that span several tenants ---- */
-
     must "tenant[name='startup'] and tenant[name='research'] "
        + "and tenant[name='building']" {
       error-message

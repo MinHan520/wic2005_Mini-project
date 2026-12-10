@@ -1,6 +1,9 @@
 # Teras Hub desired state. Change the network ONLY by editing this file
 # and running:  make deploy
 network:
+  security:
+    port-security: true      # C6: block MAC and ARP spoofing on host ports
+
   tenant:
     - {name: startup,  tag: 1010, ipv4-prefix: 10.77.10.0/24, ipv6-prefix: "fd00:4077:10::/64"}
     - {name: research, tag: 1020, ipv4-prefix: 10.77.10.0/24, ipv6-prefix: "fd00:4077:10::/64"}  # shared on purpose

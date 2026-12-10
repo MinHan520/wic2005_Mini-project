@@ -1,0 +1,8 @@
+teras_startup_traffic 0.7491503341501842
+teras_startup_ping 0.051
+teras_research_traffic 0.7491503341501842
+teras_research_ping 0.041
+teras_building_traffic 0.7491503341501842
+teras_building_ping 0.04
+teras_manual_flows 0
+teras_path_backup 0

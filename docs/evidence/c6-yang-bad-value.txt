@@ -1,0 +1,4 @@
+python3 pipeline/net.py check
+CHECK FAILED  intent/teras-hub.yaml
+  - libyang err : Invalid non-boolean-encoded boolean value "yes". (Data location "/teras-hub:network/security/port-security", line number 1.)
+make: *** [Makefile:20: check] Error 1

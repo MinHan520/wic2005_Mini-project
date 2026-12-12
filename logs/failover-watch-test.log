@@ -1,7 +1,0 @@
-2026-12-08T16:50:45+00:00 C3 watcher started; API=http://127.0.0.1:8080; poll_interval=0.1s
-2026-12-08T16:50:45+00:00 PATH observed=primary
-2026-12-08T16:50:45+00:00 PATH observed=backup
-2026-12-08T16:50:45+00:00 APPLIED path=backup
-2026-12-08T16:50:45+00:00 PATH observed=primary
-2026-12-08T16:50:45+00:00 APPLIED path=primary
-2026-12-08T16:50:45+00:00 C3 watcher stopped

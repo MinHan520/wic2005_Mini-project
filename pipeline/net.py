@@ -341,6 +341,12 @@ def fetch_id(src, ip):
 def verify(net):
     hosts = net["host"]
     results, fails = [], 0
+    # Warm-up: let ARP / IPv6 neighbour discovery finish first. Without it the very
+    # first IPv6 test can take longer than curl's 1 s limit (seen on 2026-12-12).
+    for src in hosts:
+        for dst in hosts:
+            if dst is not src and dst["tenant"] == src["tenant"]:
+                in_host(src["name"], ["ping", "-c", "1", "-W", "1", dst["ipv6"]])
     for src in hosts:
         same = [h for h in hosts if h["tenant"] == src["tenant"]]
         own_ips = {h["ipv4"] for h in same} | {h["ipv6"] for h in same}

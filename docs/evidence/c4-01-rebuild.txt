@@ -1,0 +1,102 @@
+pkill -f "[f]ailover_watch.py"
+pkill -f "[m]onitor/monitor.py"
+make: [Makefile:70: down] Error 1 (ignored)
+pkill -f "[t]opo/teras.py"
+mn -c > /dev/null 2>&1
+sleep 1
+python3 pipeline/net.py check
+CHECK OK  intent/teras-hub.yaml
+CONTROLLER OK at http://host.docker.internal:8080
+mkdir -p logs
+nohup python3 topo/teras.py > logs/topo.log 2>&1 &
+python3 pipeline/net.py wait
+WAIT OK  all 4 switches connected
+python3 pipeline/net.py apply
+PLAN  path=primary  +47 add   -0 remove   ~0 replace   !0 manual   (47 changes)
+  + s1 t0 p100 {"in_port": 1} -> ['OUTPUT:2']
+  + s1 t0 p100 {"in_port": 2} -> ['OUTPUT:1']
+  + s1 t0 p0 {} -> ['DROP']
+  + s2 t0 p100 {"in_port": 1} -> ['OUTPUT:2']
+  + s2 t0 p100 {"in_port": 2} -> ['OUTPUT:1']
+  + s2 t0 p0 {} -> ['DROP']
+  + s3 t0 p110 {"in_port": 11, "dl_src": "02:77:10:00:00:11", "dl_type": 2054, "arp_spa": "10.77.10.11"} -> ['GOTO_TABLE:1']
+  + s3 t0 p105 {"in_port": 11, "dl_type": 2054} -> ['DROP']
+  + s3 t0 p100 {"in_port": 11, "dl_src": "02:77:10:00:00:11"} -> ['GOTO_TABLE:1']
+  + s3 t0 p110 {"in_port": 12, "dl_src": "02:77:20:00:00:11", "dl_type": 2054, "arp_spa": "10.77.10.11"} -> ['GOTO_TABLE:1']
+  + s3 t0 p105 {"in_port": 12, "dl_type": 2054} -> ['DROP']
+  + s3 t0 p100 {"in_port": 12, "dl_src": "02:77:20:00:00:11"} -> ['GOTO_TABLE:1']
+  + s3 t0 p100 {"in_port": 1} -> ['GOTO_TABLE:1']
+  + s3 t0 p100 {"in_port": 2} -> ['GOTO_TABLE:1']
+  + s3 t0 p0 {} -> ['DROP']
+  + s3 t1 p200 {"dl_vlan": 1020, "dl_dst": "02:77:20:00:00:11"} -> ['OUTPUT:12']
+  + s3 t1 p200 {"dl_vlan": 1020, "dl_dst": "02:77:20:00:00:12"} -> ['OUTPUT:1']
+  + s3 t1 p100 {"dl_vlan": 1020, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:1', 'OUTPUT:12']
+  + s3 t1 p200 {"dl_vlan": 1010, "dl_dst": "02:77:10:00:00:11"} -> ['OUTPUT:11']
+  + s3 t1 p200 {"dl_vlan": 1010, "dl_dst": "02:77:10:00:00:12"} -> ['OUTPUT:1']
+  + s3 t1 p100 {"dl_vlan": 1010, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:1', 'OUTPUT:11']
+  + s3 t1 p0 {} -> ['DROP']
+  + s4 t0 p110 {"in_port": 11, "dl_src": "02:77:10:00:00:12", "dl_type": 2054, "arp_spa": "10.77.10.12"} -> ['GOTO_TABLE:1']
+  + s4 t0 p105 {"in_port": 11, "dl_type": 2054} -> ['DROP']
+  + s4 t0 p100 {"in_port": 11, "dl_src": "02:77:10:00:00:12"} -> ['GOTO_TABLE:1']
+  + s4 t0 p110 {"in_port": 12, "dl_src": "02:77:20:00:00:12", "dl_type": 2054, "arp_spa": "10.77.10.12"} -> ['GOTO_TABLE:1']
+  + s4 t0 p105 {"in_port": 12, "dl_type": 2054} -> ['DROP']
+  + s4 t0 p100 {"in_port": 12, "dl_src": "02:77:20:00:00:12"} -> ['GOTO_TABLE:1']
+  + s4 t0 p110 {"in_port": 21, "dl_src": "02:77:30:00:00:21", "dl_type": 2054, "arp_spa": "10.77.30.21"} -> ['GOTO_TABLE:1']
+  + s4 t0 p105 {"in_port": 21, "dl_type": 2054} -> ['DROP']
+  + s4 t0 p100 {"in_port": 21, "dl_src": "02:77:30:00:00:21"} -> ['GOTO_TABLE:1']
+  + s4 t0 p110 {"in_port": 22, "dl_src": "02:77:30:00:00:22", "dl_type": 2054, "arp_spa": "10.77.30.22"} -> ['GOTO_TABLE:1']
+  + s4 t0 p105 {"in_port": 22, "dl_type": 2054} -> ['DROP']
+  + s4 t0 p100 {"in_port": 22, "dl_src": "02:77:30:00:00:22"} -> ['GOTO_TABLE:1']
+  + s4 t0 p100 {"in_port": 1} -> ['GOTO_TABLE:1']
+  + s4 t0 p100 {"in_port": 2} -> ['GOTO_TABLE:1']
+  + s4 t0 p0 {} -> ['DROP']
+  + s4 t1 p200 {"dl_vlan": 1030, "dl_dst": "02:77:30:00:00:21"} -> ['OUTPUT:21']
+  + s4 t1 p200 {"dl_vlan": 1030, "dl_dst": "02:77:30:00:00:22"} -> ['OUTPUT:22']
+  + s4 t1 p100 {"dl_vlan": 1030, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:21', 'OUTPUT:22']
+  + s4 t1 p200 {"dl_vlan": 1020, "dl_dst": "02:77:20:00:00:11"} -> ['OUTPUT:1']
+  + s4 t1 p200 {"dl_vlan": 1020, "dl_dst": "02:77:20:00:00:12"} -> ['OUTPUT:12']
+  + s4 t1 p100 {"dl_vlan": 1020, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:1', 'OUTPUT:12']
+  + s4 t1 p200 {"dl_vlan": 1010, "dl_dst": "02:77:10:00:00:11"} -> ['OUTPUT:1']
+  + s4 t1 p200 {"dl_vlan": 1010, "dl_dst": "02:77:10:00:00:12"} -> ['OUTPUT:11']
+  + s4 t1 p100 {"dl_vlan": 1010, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:1', 'OUTPUT:11']
+  + s4 t1 p0 {} -> ['DROP']
+APPLY DONE  path=primary  remaining changes after apply: 0
+nohup python3 tools/failover_watch.py > logs/failover.log 2>&1 &
+python3 pipeline/net.py verify
+PASS  reach    st1   -> 10.77.10.12        expect=st2  got=st2
+PASS  reach    st1   -> fd00:4077:10::12   expect=st2  got=st2
+PASS  blocked  st1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs1   -> 10.77.10.12        expect=rs2  got=rs2
+PASS  reach    rs1   -> fd00:4077:10::12   expect=rs2  got=rs2
+PASS  blocked  rs1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    st2   -> 10.77.10.11        expect=st1  got=st1
+PASS  reach    st2   -> fd00:4077:10::11   expect=st1  got=st1
+PASS  blocked  st2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs2   -> 10.77.10.11        expect=rs1  got=rs1
+PASS  reach    rs2   -> fd00:4077:10::11   expect=rs1  got=rs1
+PASS  blocked  rs2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    cctv1 -> 10.77.30.22        expect=door1  got=door1
+PASS  reach    cctv1 -> fd00:4077:30::22   expect=door1  got=door1
+PASS  blocked  door1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  door1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    door1 -> 10.77.30.21        expect=cctv1  got=cctv1
+PASS  reach    door1 -> fd00:4077:30::21   expect=cctv1  got=cctv1
+VERIFY OK  36/36 tests passed

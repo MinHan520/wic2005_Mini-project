@@ -1,0 +1,18 @@
+APPLY DONE  path=primary  remaining changes after apply: 0
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x777f41c0b7d8cddc, duration=0.795s, table=0, n_packets=0, n_bytes=0, priority=110,arp,in_port=11,dl_src=02:77:10:00:00:11,arp_spa=10.77.10.11 actions=push_vlan:0x8100,set_field:5106->vlan_vid,goto_table:1
+ cookie=0x774094f5e2cdffd8, duration=0.778s, table=0, n_packets=0, n_bytes=0, priority=110,arp,in_port=12,dl_src=02:77:20:00:00:11,arp_spa=10.77.10.11 actions=push_vlan:0x8100,set_field:5116->vlan_vid,goto_table:1
+ cookie=0x7745e984856c3e75, duration=0.788s, table=0, n_packets=0, n_bytes=0, priority=105,arp,in_port=11 actions=drop
+ cookie=0x77cd7563df5fd798, duration=0.772s, table=0, n_packets=0, n_bytes=0, priority=105,arp,in_port=12 actions=drop
+ cookie=0x7796b3831a104cfa, duration=0.783s, table=0, n_packets=0, n_bytes=0, priority=100,in_port=11,dl_src=02:77:10:00:00:11 actions=push_vlan:0x8100,set_field:5106->vlan_vid,goto_table:1
+ cookie=0x772c8a520954aeed, duration=0.766s, table=0, n_packets=0, n_bytes=0, priority=100,in_port=12,dl_src=02:77:20:00:00:11 actions=push_vlan:0x8100,set_field:5116->vlan_vid,goto_table:1
+ cookie=0x772de5de189fe666, duration=0.758s, table=0, n_packets=0, n_bytes=0, priority=100,in_port=1 actions=goto_table:1
+ cookie=0x779647f30fca4066, duration=0.746s, table=0, n_packets=0, n_bytes=0, priority=100,in_port=2 actions=goto_table:1
+ cookie=0x7743eb15d4e073f4, duration=0.740s, table=0, n_packets=0, n_bytes=0, priority=0 actions=drop
+ cookie=0x77f6a69407968111, duration=0.735s, table=1, n_packets=0, n_bytes=0, priority=200,dl_vlan=1020,dl_dst=02:77:20:00:00:11 actions=pop_vlan,output:12
+ cookie=0x776456d6a58ae225, duration=0.729s, table=1, n_packets=0, n_bytes=0, priority=200,dl_vlan=1020,dl_dst=02:77:20:00:00:12 actions=output:1
+ cookie=0x775882ae497336e5, duration=0.715s, table=1, n_packets=0, n_bytes=0, priority=200,dl_vlan=1010,dl_dst=02:77:10:00:00:11 actions=pop_vlan,output:11
+ cookie=0x77801dd42550e382, duration=0.710s, table=1, n_packets=0, n_bytes=0, priority=200,dl_vlan=1010,dl_dst=02:77:10:00:00:12 actions=output:1
+ cookie=0x7750b7523cc9d9ac, duration=0.721s, table=1, n_packets=0, n_bytes=0, priority=100,dl_vlan=1020,dl_dst=01:00:00:00:00:00/01:00:00:00:00:00 actions=output:1,pop_vlan,output:12
+ cookie=0x7742649cf8e61f2f, duration=0.703s, table=1, n_packets=0, n_bytes=0, priority=100,dl_vlan=1010,dl_dst=01:00:00:00:00:00/01:00:00:00:00:00 actions=output:1,pop_vlan,output:11
+ cookie=0x7762fd011b8c17e7, duration=0.698s, table=1, n_packets=0, n_bytes=0, priority=0 actions=drop

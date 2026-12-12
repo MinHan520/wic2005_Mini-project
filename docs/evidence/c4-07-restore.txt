@@ -1,0 +1,5 @@
+BROKEN: st1 cannot reach st2
+PLAN  path=primary  +0 add   -0 remove   ~1 replace   !0 manual   (1 changes)
+  ~ s1 t0 p100 {"in_port": 1} (changed by hand, will restore)
+APPLY DONE  path=primary  remaining changes after apply: 0
+st2 cookie=0x77b2f0155b6303f6, duration=166.247s, table=0, n_packets=156, n_bytes=14412, priority=100,in_port=1 actions=output:2

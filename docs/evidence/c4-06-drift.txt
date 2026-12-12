@@ -1,0 +1,6 @@
+PLAN  path=primary  +0 add   -0 remove   ~0 replace   !1 manual   (0 changes)
+  ! MANUAL CHANGE on s3: t0 p500 match={"in_port": 11} actions=['OUTPUT:21'] cookie=0x0
+exit code: 2
+APPLY STOPPED: manual changes found. Review them, then run with --fix-drift
+APPLY DONE  path=primary  remaining changes after apply: 0
+VERIFY OK  36/36 tests passed

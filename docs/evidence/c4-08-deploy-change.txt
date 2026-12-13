@@ -1,0 +1,81 @@
+python3 pipeline/net.py check
+CHECK OK  intent/teras-hub.yaml
+python3 pipeline/net.py plan
+PLAN  path=primary  +8 add   -8 remove   ~0 replace   !0 manual   (16 changes)
+  + s3 t1 p200 {"dl_vlan": 1020, "dl_dst": "02:77:20:00:00:12"} -> ['OUTPUT:2']
+  + s3 t1 p100 {"dl_vlan": 1020, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:12', 'OUTPUT:2']
+  + s3 t1 p200 {"dl_vlan": 1010, "dl_dst": "02:77:10:00:00:12"} -> ['OUTPUT:2']
+  + s3 t1 p100 {"dl_vlan": 1010, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:11', 'OUTPUT:2']
+  + s4 t1 p200 {"dl_vlan": 1020, "dl_dst": "02:77:20:00:00:11"} -> ['OUTPUT:2']
+  + s4 t1 p100 {"dl_vlan": 1020, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:12', 'OUTPUT:2']
+  + s4 t1 p200 {"dl_vlan": 1010, "dl_dst": "02:77:10:00:00:11"} -> ['OUTPUT:2']
+  + s4 t1 p100 {"dl_vlan": 1010, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:11', 'OUTPUT:2']
+  - s3 t1 p200 cookie=0x776456d6a58ae225
+  - s3 t1 p200 cookie=0x77801dd42550e382
+  - s3 t1 p100 cookie=0x7750b7523cc9d9ac
+  - s3 t1 p100 cookie=0x7742649cf8e61f2f
+  - s4 t1 p200 cookie=0x77677e1ff5e1e5da
+  - s4 t1 p200 cookie=0x771ce4e41f4bc8c5
+  - s4 t1 p100 cookie=0x77a9fa01461e8d0f
+  - s4 t1 p100 cookie=0x779fc0422afc3faf
+python3 pipeline/net.py apply
+PLAN  path=primary  +8 add   -8 remove   ~0 replace   !0 manual   (16 changes)
+  + s3 t1 p200 {"dl_vlan": 1020, "dl_dst": "02:77:20:00:00:12"} -> ['OUTPUT:2']
+  + s3 t1 p100 {"dl_vlan": 1020, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:12', 'OUTPUT:2']
+  + s3 t1 p200 {"dl_vlan": 1010, "dl_dst": "02:77:10:00:00:12"} -> ['OUTPUT:2']
+  + s3 t1 p100 {"dl_vlan": 1010, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:11', 'OUTPUT:2']
+  + s4 t1 p200 {"dl_vlan": 1020, "dl_dst": "02:77:20:00:00:11"} -> ['OUTPUT:2']
+  + s4 t1 p100 {"dl_vlan": 1020, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:12', 'OUTPUT:2']
+  + s4 t1 p200 {"dl_vlan": 1010, "dl_dst": "02:77:10:00:00:11"} -> ['OUTPUT:2']
+  + s4 t1 p100 {"dl_vlan": 1010, "dl_dst": "01:00:00:00:00:00/01:00:00:00:00:00"} -> ['OUTPUT:11', 'OUTPUT:2']
+  - s3 t1 p200 cookie=0x776456d6a58ae225
+  - s3 t1 p200 cookie=0x77801dd42550e382
+  - s3 t1 p100 cookie=0x7750b7523cc9d9ac
+  - s3 t1 p100 cookie=0x7742649cf8e61f2f
+  - s4 t1 p200 cookie=0x77677e1ff5e1e5da
+  - s4 t1 p200 cookie=0x771ce4e41f4bc8c5
+  - s4 t1 p100 cookie=0x77a9fa01461e8d0f
+  - s4 t1 p100 cookie=0x779fc0422afc3faf
+APPLY DONE  path=primary  remaining changes after apply: 0
+python3 pipeline/net.py verify
+PASS  reach    st1   -> 10.77.10.12        expect=st2  got=st2
+PASS  reach    st1   -> fd00:4077:10::12   expect=st2  got=st2
+PASS  blocked  st1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs1   -> 10.77.10.12        expect=rs2  got=rs2
+PASS  reach    rs1   -> fd00:4077:10::12   expect=rs2  got=rs2
+PASS  blocked  rs1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    st2   -> 10.77.10.11        expect=st1  got=st1
+PASS  reach    st2   -> fd00:4077:10::11   expect=st1  got=st1
+PASS  blocked  st2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs2   -> 10.77.10.11        expect=rs1  got=rs1
+PASS  reach    rs2   -> fd00:4077:10::11   expect=rs1  got=rs1
+PASS  blocked  rs2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    cctv1 -> 10.77.30.22        expect=door1  got=door1
+PASS  reach    cctv1 -> fd00:4077:30::22   expect=door1  got=door1
+PASS  blocked  door1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  door1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    door1 -> 10.77.30.21        expect=cctv1  got=cctv1
+PASS  reach    door1 -> fd00:4077:30::21   expect=cctv1  got=cctv1
+VERIFY OK  36/36 tests passed
+actions=output:2
+PASS  reach    door1 -> 10.77.30.21        expect=cctv1  got=cctv1
+PASS  reach    door1 -> fd00:4077:30::21   expect=cctv1  got=cctv1
+VERIFY OK  36/36 tests passed

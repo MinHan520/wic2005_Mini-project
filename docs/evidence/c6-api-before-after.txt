@@ -1,0 +1,19 @@
+﻿== BEFORE: Ryu published on all interfaces (2026-12-15)
+-- docker port ryu
+6653/tcp -> 0.0.0.0:6653
+6653/tcp -> [::]:6653
+8080/tcp -> 0.0.0.0:8080
+8080/tcp -> [::]:8080
+-- API reached via laptop Wi-Fi IP (as another machine on the Wi-Fi would)
+[3, 1, 2, 4]
+
+== AFTER: ports published on 127.0.0.1 only
+-- docker port ryu
+6653/tcp -> 127.0.0.1:6653
+8080/tcp -> 127.0.0.1:8080
+-- API via laptop Wi-Fi IP (should fail)
+exit code: 7
+-- API via localhost (should work)
+[4, 1, 3, 2]
+-- From the Mininet container: switches [4, 1, 3, 2] via 172.17.0.2; make verify: VERIFY OK 36/36 tests passed
+-- host.docker.internal:8080 from the container still works (rc=0), so the Makefile default is unchanged

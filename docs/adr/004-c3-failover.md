@@ -1,6 +1,6 @@
 # ADR-004: Failover method for Teras Hub
 
-- **Status:** implementation and verification complete
+- **Status:** Accepted
 - **Date:** 2026-12-09
 - **Owner:** Saad
 
@@ -43,18 +43,28 @@ The measurement is coarse because each probe has a one-second timeout.
 | OpenFlow watcher | 1133, 1137, 1150 (median 1137) | 3/3 probes recovered |
 | OVS VLAN + RSTP | 13, 15, 11 (median 13) | 3/3 probes recovered |
 
-In this run, RSTP's median recovery was 1124 ms lower than OpenFlow's. The
-observed ranges were 11-15 ms for RSTP and 1133-1150 ms for OpenFlow. This
-suggests faster RSTP recovery in this topology and setup, but only three samples
-were collected per method; it is not evidence that the same difference will
-hold under other loads or topologies. A lost one-packet probe can add roughly
-one second because of its timeout. The script completed its cleanup, the final
-pipeline apply reported no remaining changes, and `make verify` passed all 36
-checks.
+In the latest 5-sample run, OpenFlow completed all five samples consistently:
+1127, 1136, 1140, 1133, and 1142 ms (median 1136 ms). RSTP did not complete a
+clean 5-sample comparison: completed samples were 1133 ms and 38019 ms, and
+the third RSTP mode did not become active. An earlier 3-sample run reported RSTP
+samples of 13, 15, and 11 ms, but those unusually fast results were not reproduced
+in the later run. The script has one-second ping resolution and the RSTP log copy
+was empty, so the later run must not be used to claim RSTP is faster or reliable.
+The script completed its cleanup and `make verify` passed all 36 checks.
 
-Choose based on recovery performance and operational needs, including
-controller dependence and keeping policy in the intent pipeline, before
-changing the status to **Accepted**.
+**Decision: for the evidence we can currently reproduce reliably, we choose the
+OpenFlow watcher for this Teras Hub C3 failover design.** Its five samples
+completed and were tightly grouped (1127-1142 ms), while RSTP did not complete
+enough samples and showed both normal-scale and 38-second recovery behavior.
+OpenFlow also keeps forwarding decisions and policy in the existing intent
+pipeline.
+
+The cost is controller and polling dependence: the watcher can only react after
+its API/port-state checks and is affected by controller availability. RSTP would
+remain preferable if a clean, larger RSTP run reproduced consistently low
+convergence times and if distributed L2 operation was considered more important
+than controller-independent policy control. Before a final claim that RSTP is
+faster, C3 needs repeatable RSTP evidence and non-empty L2 logs.
 
 ## Consequences
 

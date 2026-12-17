@@ -1,0 +1,7 @@
+2026-12-17T06:37:07+00:00 C3 watcher started; API=http://host.docker.internal:8080; poll_interval=0.2s
+2026-12-17T06:37:07+00:00 PATH observed=primary
+2026-12-17T06:37:08+00:00 PATH observed=backup
+2026-12-17T06:37:08+00:00 APPLIED path=backup
+2026-12-17T06:37:09+00:00 PATH observed=primary
+2026-12-17T06:37:09+00:00 APPLIED path=primary
+2026-12-17T06:37:09+00:00 C3 watcher stopped

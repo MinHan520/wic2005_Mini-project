@@ -1,7 +1,6 @@
 # ADR-004: Failover method for Teras Hub
 
-- **Status:** Proposed; implementation and verification complete, decision
-  pending review
+- **Status:** implementation and verification complete
 - **Date:** 2026-12-09
 - **Owner:** Saad
 

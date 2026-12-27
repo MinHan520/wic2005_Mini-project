@@ -201,12 +201,8 @@ Each member copies **only their own files** from `$S`, tests them, and commits t
 | 12 | Adith | `monitor/monitor.py` | 7 | ✅ done |
 | 13 | Adith | `tests/test_port_security.sh` | 7 | ✅ done |
 | 14 | Min | `docs/adr/003-c4-pipeline.md` (with real outputs) | first rebuild | ✅ done |
-| 15 | each owner | ADR-002 (Huang Jie), ADR-004 (Saad), ADR-005 + 006 (Adith) - after testing | their tests | ✅ done |
+| 15 | each owner | ADR-002 (Huang Jie), ADR-004 (Saad), ADR-005 + 006 (Adith) - after testing | their tests | 004, 005 done · 002, 006 pending |
 
-**What each member can do right now (before Mininet runs):**
-- **Huang Jie (C2):** Steps 5-7 on your machine; draw the topology diagram for the 11 Dec review (4 switches, 6 hosts, 2 paths, tenant tags); read `topo/teras.py`.
-- **Saad (C3):** Steps 5-7; try the failover watcher offline against the fake controller (below); read about RSTP for ADR-004.
-- **Adith (C5+C6):** Steps 5-7; commit #11 now (no dependency) and run `bash tests/test_secret_hook.sh`; draft the threat table for the report.
 
 **Offline testing without Mininet (course container ②, any member):**
 ```bash

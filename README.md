@@ -24,7 +24,7 @@ Daily change workflow after editing `intent/teras-hub.yaml`: `make deploy`
 | Adith | 23061484 | C5 Monitoring + auto-fix, C6 Security |
 
 ### Working rules
-- Meetings: <day/time>; notes in `docs/meetings.md`
+- Meetings: WhatsApp group daily; online call when a part is ready to integrate; notes in `docs/meetings.md`
 - Disputes: area owner proposes; majority vote; tie -> leader decides; recorded in an ADR
 - `git pull` before you start, every time
 - Small commits: one file or one feature each, message says what and why
@@ -75,7 +75,7 @@ yanglint --version                          # newer version (e.g. 6.x) is OK
 
 Terminal 1 — keep it running:
 ```bash
-docker run -it --rm --name ryu -p 8080:8080 -p 6653:6653 python:3.9 bash
+docker run -it --rm --name ryu -p 127.0.0.1:8080:8080 -p 127.0.0.1:6653:6653 python:3.9 bash
 ```
 Inside the container:
 ```bash
@@ -189,19 +189,19 @@ Each member copies **only their own files** from `$S`, tests them, and commits t
 | 1 | Min | `README.md`, `.gitignore` | - | ✅ done |
 | 2 | Min | `intent/teras-hub.yaml`, `yang/teras-hub.yang` | 1 | ✅ done |
 | 3 | Min | `pipeline/net.py` | 2 | ✅ done |
-| 4 | Min | `tests/bad-intent/*.yaml`, `tests/test_bad_intent.sh` | 3 | next |
-| 5 | Min | `docs/adr/000-template.md`, `docs/adr/001-c1-intent-schema.md` | 4 | next |
+| 4 | Min | `tests/bad-intent/*.yaml`, `tests/test_bad_intent.sh` | 3 | ✅ done |
+| 5 | Min | `docs/adr/000-template.md`, `docs/adr/001-c1-intent-schema.md` | 4 | ✅ done |
 | 6 | Min | `Makefile`, `tools/mx`, `tools/container_setup.sh`, `tests/fake_controller.py` | 3 | ✅ done |
-| 7 | Huang Jie | `topo/teras.py` | 6 | **start now** |
-| - | Min + Huang Jie | **first `make rebuild` together**, fix anything that breaks | 7 | [ ] |
-| 8 | Huang Jie | `tests/test_backup_path.sh` | 7 | [ ] |
-| 9 | Saad | `tools/failover_watch.py` | 7 | [ ] |
-| 10 | Saad | `tools/l2_mode.py`, `tests/measure_failover.sh` | 9 | [ ] |
-| 11 | Adith | `tools/hooks/pre-commit`, `tests/test_secret_hook.sh` | 1 | [ ] |
-| 12 | Adith | `monitor/monitor.py` | 7 | [ ] |
-| 13 | Adith | `tests/test_port_security.sh` | 7 | [ ] |
-| 14 | Min | `docs/adr/003-c4-pipeline.md` (with real outputs) | first rebuild | [ ] |
-| 15 | each owner | ADR-002 (Huang Jie), ADR-004 (Saad), ADR-005 + 006 (Adith) - after testing | their tests | [ ] |
+| 7 | Huang Jie | `topo/teras.py` | 6 | ✅ done |
+| - | Min + Huang Jie | **first `make rebuild` together**, fix anything that breaks | 7 | ✅ done |
+| 8 | Huang Jie | `tests/test_backup_path.sh` | 7 | ✅ done |
+| 9 | Saad | `tools/failover_watch.py` | 7 | ✅ done |
+| 10 | Saad | `tools/l2_mode.py`, `tests/measure_failover.sh` | 9 | ✅ done |
+| 11 | Adith | `tools/hooks/pre-commit`, `tests/test_secret_hook.sh` | 1 | ✅ done |
+| 12 | Adith | `monitor/monitor.py` | 7 | ✅ done |
+| 13 | Adith | `tests/test_port_security.sh` | 7 | ✅ done |
+| 14 | Min | `docs/adr/003-c4-pipeline.md` (with real outputs) | first rebuild | ✅ done |
+| 15 | each owner | ADR-002 (Huang Jie), ADR-004 (Saad), ADR-005 + 006 (Adith) - after testing | their tests | ✅ done |
 
 **What each member can do right now (before Mininet runs):**
 - **Huang Jie (C2):** Steps 5-7 on your machine; draw the topology diagram for the 11 Dec review (4 switches, 6 hosts, 2 paths, tenant tags); read `topo/teras.py`.
@@ -239,7 +239,6 @@ git push
 
 > Don't run `python3`/`make setup` on the Mac - the Mac's Python may differ; the container is the same for everyone.
 
-Detailed guide per member (commands + reasoning): <link to the shared Build Guide>
 
 ---
 

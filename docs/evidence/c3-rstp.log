@@ -1,0 +1,6 @@
+L2/RSTP harness: TERAS_API=http://host.docker.internal:8080 logs/l2-measure.log
+L2/RSTP harness pid=5537
+Checking controller and switch connections before changing mode...
+WARNING: replacing switch flows with NORMAL; the pipeline rules will be restored on exit.
+L2/RSTP MODE ACTIVE; press Ctrl+C to restore pipeline mode.
+Restoring pipeline mode...

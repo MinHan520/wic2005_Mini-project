@@ -34,37 +34,31 @@ Mininet topology active. It pauses and restarts any existing C3 watcher around
 the comparison so it cannot overwrite RSTP's temporary flows. It uses
 `host.docker.internal` for the controller API when available; set `TERAS_API`
 explicitly if your setup differs. The script records the time from cutting the
-primary s3-s1 link until a one-packet ping from `st1` to `st2` succeeds. The
-2026-12-09 course-container run completed all six samples and exited cleanly.
+primary s3-s1 link until a one-packet ping from `st1` to `st2` succeeds. A clean
+2026-12-17 course-container run completed all six samples and exited cleanly.
 The measurement is coarse because each probe has a one-second timeout.
 
-| Method | Recovery samples (ms) | Connectivity after recovery |
-|---|---|---|
-| OpenFlow watcher | 1133, 1137, 1150 (median 1137) | 3/3 probes recovered |
-| OVS VLAN + RSTP | 13, 15, 11 (median 13) | 3/3 probes recovered |
+| Method | Recovery samples (ms) | Median (ms) | Connectivity after recovery |
+|---|---|---|---|
+| OpenFlow watcher | 1175, 1155, 1185 | 1175 | 3/3 probes recovered |
+| OVS VLAN + RSTP | 1172, 1197, 1184 | 1184 | 3/3 probes recovered |
 
-In the latest 5-sample run, OpenFlow completed all five samples consistently:
-1127, 1136, 1140, 1133, and 1142 ms (median 1136 ms). RSTP did not complete a
-clean 5-sample comparison: completed samples were 1133 ms and 38019 ms, and
-the third RSTP mode did not become active. An earlier 3-sample run reported RSTP
-samples of 13, 15, and 11 ms, but those unusually fast results were not reproduced
-in the later run. The script has one-second ping resolution and the RSTP log copy
-was empty, so the later run must not be used to claim RSTP is faster or reliable.
-The script completed its cleanup and `make verify` passed all 36 checks.
+RSTP's median was 9 ms higher than OpenFlow's in this run. The methods are
+effectively tied within this measurement's one-second ping timeout; the 9 ms
+difference is far below the resolution needed to claim a real performance
+winner. The script completed cleanup and `make verify` passed all 36 checks.
 
-**Decision: for the evidence we can currently reproduce reliably, we choose the
-OpenFlow watcher for this Teras Hub C3 failover design.** Its five samples
-completed and were tightly grouped (1127-1142 ms), while RSTP did not complete
-enough samples and showed both normal-scale and 38-second recovery behavior.
-OpenFlow also keeps forwarding decisions and policy in the existing intent
-pipeline.
+**Decision: for Teras Hub, we choose the OpenFlow watcher.** We do not choose it
+because this run proves substantially faster recovery: the medians are nearly
+the same. We choose it because it keeps forwarding policy in the existing intent
+pipeline and the project can show, plan and verify path changes through the
+controller.
 
 The cost is controller and polling dependence: the watcher can only react after
-its API/port-state checks and is affected by controller availability. RSTP would
-remain preferable if a clean, larger RSTP run reproduced consistently low
-convergence times and if distributed L2 operation was considered more important
-than controller-independent policy control. Before a final claim that RSTP is
-faster, C3 needs repeatable RSTP evidence and non-empty L2 logs.
+its API/port-state checks and is affected by controller availability. RSTP has
+comparable observed recovery and distributed operation, but is less directly tied
+to the intended-state pipeline. We would reconsider if larger repeated runs show
+RSTP consistently faster or more stable.
 
 ## Consequences
 

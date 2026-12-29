@@ -1,0 +1,68 @@
+===== C2 BACKUP PATH TEST =====
+Tue Dec 29 09:18:08 UTC 2026
+
+===== BASELINE CONNECTIVITY =====
+PING 10.77.10.12 (10.77.10.12) 56(84) bytes of data.
+64 bytes from 10.77.10.12: icmp_seq=1 ttl=64 time=8.73 ms
+64 bytes from 10.77.10.12: icmp_seq=2 ttl=64 time=0.287 ms
+64 bytes from 10.77.10.12: icmp_seq=3 ttl=64 time=0.116 ms
+64 bytes from 10.77.10.12: icmp_seq=4 ttl=64 time=0.153 ms
+64 bytes from 10.77.10.12: icmp_seq=5 ttl=64 time=0.148 ms
+
+--- 10.77.10.12 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4067ms
+rtt min/avg/max/mdev = 0.116/1.886/8.727/3.420 ms
+
+===== DISABLING PRIMARY LINK =====
+
+===== LINK STATUS AFTER FAILURE =====
+s3-eth12@if2     UP             4a:2f:4c:d5:27:62 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+s1-eth1@s3-eth1  DOWN           06:a0:18:b0:5a:33 <BROADCAST,MULTICAST,M-DOWN> 
+s3-eth1@s1-eth1  DOWN           b6:07:45:17:ab:7b <BROADCAST,MULTICAST,M-DOWN> 
+s2-eth1@s3-eth2  UP             fe:e1:72:4a:3a:09 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+s3-eth2@s2-eth1  UP             0a:82:28:9e:81:48 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+s1-eth2@s4-eth1  UP             b2:72:7f:15:89:a2 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+s4-eth1@s1-eth2  UP             36:a7:0a:2d:22:18 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+s3-eth11@if2     UP             36:fc:29:99:56:91 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+
+===== CONNECTIVITY AFTER FAILURE =====
+PING 10.77.10.12 (10.77.10.12) 56(84) bytes of data.
+64 bytes from 10.77.10.12: icmp_seq=1 ttl=64 time=1.15 ms
+64 bytes from 10.77.10.12: icmp_seq=2 ttl=64 time=0.163 ms
+64 bytes from 10.77.10.12: icmp_seq=3 ttl=64 time=0.160 ms
+64 bytes from 10.77.10.12: icmp_seq=4 ttl=64 time=0.143 ms
+64 bytes from 10.77.10.12: icmp_seq=5 ttl=64 time=0.200 ms
+64 bytes from 10.77.10.12: icmp_seq=6 ttl=64 time=0.232 ms
+64 bytes from 10.77.10.12: icmp_seq=7 ttl=64 time=0.183 ms
+64 bytes from 10.77.10.12: icmp_seq=8 ttl=64 time=0.156 ms
+64 bytes from 10.77.10.12: icmp_seq=9 ttl=64 time=0.321 ms
+64 bytes from 10.77.10.12: icmp_seq=10 ttl=64 time=0.171 ms
+
+--- 10.77.10.12 ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 9187ms
+rtt min/avg/max/mdev = 0.143/0.287/1.147/0.290 ms
+
+===== S3 FLOW TABLE =====
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x777f41c0b7d8cddc, duration=493.465s, table=0, n_packets=6, n_bytes=252, priority=110,arp,in_port=11,dl_src=02:77:10:00:00:11,arp_spa=10.77.10.11 actions=push_vlan:0x8100,set_field:5106->vlan_vid,goto_table:1
+ cookie=0x774094f5e2cdffd8, duration=493.424s, table=0, n_packets=1, n_bytes=42, priority=110,arp,in_port=12,dl_src=02:77:20:00:00:11,arp_spa=10.77.10.11 actions=push_vlan:0x8100,set_field:5116->vlan_vid,goto_table:1
+ cookie=0x7745e984856c3e75, duration=493.452s, table=0, n_packets=0, n_bytes=0, priority=105,arp,in_port=11 actions=drop
+ cookie=0x77cd7563df5fd798, duration=493.412s, table=0, n_packets=0, n_bytes=0, priority=105,arp,in_port=12 actions=drop
+ cookie=0x7796b3831a104cfa, duration=493.439s, table=0, n_packets=109, n_bytes=10375, priority=100,in_port=11,dl_src=02:77:10:00:00:11 actions=push_vlan:0x8100,set_field:5106->vlan_vid,goto_table:1
+ cookie=0x772c8a520954aeed, duration=493.398s, table=0, n_packets=89, n_bytes=8407, priority=100,in_port=12,dl_src=02:77:20:00:00:11 actions=push_vlan:0x8100,set_field:5116->vlan_vid,goto_table:1
+ cookie=0x772de5de189fe666, duration=493.386s, table=0, n_packets=205, n_bytes=19612, priority=100,in_port=1 actions=goto_table:1
+ cookie=0x779647f30fca4066, duration=493.374s, table=0, n_packets=23, n_bytes=1850, priority=100,in_port=2 actions=goto_table:1
+ cookie=0x7743eb15d4e073f4, duration=493.362s, table=0, n_packets=0, n_bytes=0, priority=0 actions=drop
+ cookie=0x77f6a69407968111, duration=493.350s, table=1, n_packets=84, n_bytes=8361, priority=200,dl_vlan=1020,dl_dst=02:77:20:00:00:11 actions=pop_vlan,output:12
+ cookie=0x775882ae497336e5, duration=493.313s, table=1, n_packets=107, n_bytes=10463, priority=200,dl_vlan=1010,dl_dst=02:77:10:00:00:11 actions=pop_vlan,output:11
+ cookie=0x77e0d3d191ec16bb, duration=10.977s, table=1, n_packets=81, n_bytes=7831, priority=200,dl_vlan=1020,dl_dst=02:77:20:00:00:12 actions=output:2
+ cookie=0x7793ef10fde4488e, duration=10.951s, table=1, n_packets=106, n_bytes=9989, priority=200,dl_vlan=1010,dl_dst=02:77:10:00:00:12 actions=output:2
+ cookie=0x77bfb04032c5e908, duration=10.964s, table=1, n_packets=15, n_bytes=1062, priority=100,dl_vlan=1020,dl_dst=01:00:00:00:00:00/01:00:00:00:00:00 actions=output:2,pop_vlan,output:12
+ cookie=0x77b4b6c11816dcb9, duration=10.938s, table=1, n_packets=14, n_bytes=992, priority=100,dl_vlan=1010,dl_dst=01:00:00:00:00:00/01:00:00:00:00:00 actions=output:2,pop_vlan,output:11
+ cookie=0x7762fd011b8c17e7, duration=493.278s, table=1, n_packets=25, n_bytes=1750, priority=0 actions=drop
+
+===== S2 FLOW TABLE =====
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x771d0270c6c84d37, duration=493.515s, table=0, n_packets=18, n_bytes=1520, priority=100,in_port=1 actions=output:2
+ cookie=0x773525225c24d36b, duration=493.503s, table=0, n_packets=17, n_bytes=1430, priority=100,in_port=2 actions=output:1
+ cookie=0x770f800b18a1aee1, duration=493.491s, table=0, n_packets=0, n_bytes=0, priority=0 actions=drop

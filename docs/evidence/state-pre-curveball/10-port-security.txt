@@ -1,0 +1,13 @@
+$ bash tests/test_port_security.sh
+# 08:24:09  proves: C6 spoofed ARP dropped
+
+1. Normal: st1 -> st2 answers: st2
+2. Attack A - MAC spoofing: st1 pretends to have MAC 02:77:10:00:00:99
+   st1 -> st2 answers: NO ANSWER (dropped at leaf1)
+   leaf1 table-0 drop counter: n_packets=0
+3. Attack B - IP spoofing via ARP: st1 adds 10.77.10.99 and pings st2 from it
+   no reply: ARP claiming 10.77.10.99 dropped at leaf1
+   ARP-guard drop counter: n_packets=4
+4. Back to normal: st1 -> st2 answers: st2
+PORT SECURITY TEST PASSED
+# exit code: 0

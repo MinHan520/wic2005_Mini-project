@@ -1,0 +1,11 @@
+$ bash tests/test_bad_intent.sh
+# 08:24:03  proves: C1 all bad intents rejected
+
+PASS  tests/bad-intent/01-duplicate-tag.yaml rejected: libyang err : Unique data leaf(s) "tag" not satisfied in "/teras-hub:network/tenant[name='research']" and "/te
+PASS  tests/bad-intent/02-outside-block.yaml rejected: libyang err : Unsatisfied pattern - "10.88.10.0/24" does not conform to "10\.77\..*". (Data location "/teras-h
+PASS  tests/bad-intent/03-building-not-isolated.yaml rejected: libyang err : The building tenant must have isolated: true (Data location "/teras-hub:network/tenant[name='bui
+PASS  tests/bad-intent/04-duplicate-ip-same-tenant.yaml rejected: libyang err : Unique data leaf(s) "tenant ipv4" not satisfied in "/teras-hub:network/host[name='st2']" and "/t
+PASS  tests/bad-intent/05-unknown-tenant.yaml rejected: libyang err : Invalid leafref value "startupp" - no target instance "../../tenant/name" with the same value. (
+PASS  tests/bad-intent/06-ip-not-in-tenant-prefix.yaml rejected: host st1: 10.77.30.99 is outside tenant startup 10.77.10.0/24
+ALL BAD-INTENT TESTS PASSED
+# exit code: 0

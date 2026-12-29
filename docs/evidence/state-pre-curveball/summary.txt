@@ -1,0 +1,19 @@
+State capture: pre-curveball
+Date: 2026-12-29 08:24:03 UTC
+Commit: 1648f9fa3b4598b1b4b229d8d6293e70ef34adb8
+TERAS_API=http://172.17.0.2:8080
+
+STEP                         EXIT   RESULT    EXPECTED
+01-controller                0      PASS      exit 0 - C4 controller API reachable
+02-check                     0      PASS      exit 0 - C1 intent passes YANG + rules
+03-bad-intent                0      PASS      exit 0 - C1 all bad intents rejected
+04-plan                      0      PASS      exit 0 - C4 live = intent (0 changes, no drift)
+05-apply-again               0      PASS      exit 0 - C4 re-running changes nothing
+06-verify                    0      PASS      exit 0 - C2/C4 36/36 reach + isolation
+07-flow-tables               0      PASS      exit 0 - C4 every rule has cookie 0x77
+08-investigate               0      PASS      exit 0 - Curveball check: 0 diffs, 0 leaks
+09-backup-path               0      PASS      exit 0 - C3 failover keeps 36/36 on backup
+10-port-security             0      PASS      exit 0 - C6 spoofed ARP dropped
+11-curveball-check           -      SKIPPED   tests/test_curveball.sh not in repo
+12-plan-final                0      PASS      exit 0 - network back to intent after tests
+13-verify-final              0      PASS      exit 0 - 36/36 at the end

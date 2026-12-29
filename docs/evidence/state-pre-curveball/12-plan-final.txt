@@ -1,0 +1,5 @@
+$ python3 pipeline/net.py plan
+# 08:24:14  proves: network back to intent after tests
+
+PLAN  path=primary  +0 add   -0 remove   ~0 replace   !0 manual   (0 changes)
+# exit code: 0

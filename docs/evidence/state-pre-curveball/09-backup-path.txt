@@ -1,0 +1,143 @@
+$ bash tests/test_backup_path.sh
+# 08:24:04  proves: C3 failover keeps 36/36 on backup
+
+======================================
+ C2 BACKUP PATH TEST
+======================================
+
+[1/5] Checking primary-path connectivity...
+python3 pipeline/net.py verify
+PASS  reach    st1   -> 10.77.10.12        expect=st2  got=st2
+PASS  reach    st1   -> fd00:4077:10::12   expect=st2  got=st2
+PASS  blocked  st1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs1   -> 10.77.10.12        expect=rs2  got=rs2
+PASS  reach    rs1   -> fd00:4077:10::12   expect=rs2  got=rs2
+PASS  blocked  rs1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    st2   -> 10.77.10.11        expect=st1  got=st1
+PASS  reach    st2   -> fd00:4077:10::11   expect=st1  got=st1
+PASS  blocked  st2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs2   -> 10.77.10.11        expect=rs1  got=rs1
+PASS  reach    rs2   -> fd00:4077:10::11   expect=rs1  got=rs1
+PASS  blocked  rs2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    cctv1 -> 10.77.30.22        expect=door1  got=door1
+PASS  reach    cctv1 -> fd00:4077:30::22   expect=door1  got=door1
+PASS  blocked  door1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  door1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    door1 -> 10.77.30.21        expect=cctv1  got=cctv1
+PASS  reach    door1 -> fd00:4077:30::21   expect=cctv1  got=cctv1
+VERIFY OK  36/36 tests passed
+
+[2/5] Cutting the primary connection...
+
+[3/5] Applying and checking backup-path flows...
+python3 pipeline/net.py apply
+PLAN  path=backup  +0 add   -0 remove   ~0 replace   !0 manual   (0 changes)
+APPLY DONE  path=backup  remaining changes after apply: 0
+BACKUP FLOWS OK: both leaves forward through port 2.
+
+[4/5] Verifying connectivity and tenant isolation over backup...
+python3 pipeline/net.py verify
+PASS  reach    st1   -> 10.77.10.12        expect=st2  got=st2
+PASS  reach    st1   -> fd00:4077:10::12   expect=st2  got=st2
+PASS  blocked  st1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs1   -> 10.77.10.12        expect=rs2  got=rs2
+PASS  reach    rs1   -> fd00:4077:10::12   expect=rs2  got=rs2
+PASS  blocked  rs1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    st2   -> 10.77.10.11        expect=st1  got=st1
+PASS  reach    st2   -> fd00:4077:10::11   expect=st1  got=st1
+PASS  blocked  st2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs2   -> 10.77.10.11        expect=rs1  got=rs1
+PASS  reach    rs2   -> fd00:4077:10::11   expect=rs1  got=rs1
+PASS  blocked  rs2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    cctv1 -> 10.77.30.22        expect=door1  got=door1
+PASS  reach    cctv1 -> fd00:4077:30::22   expect=door1  got=door1
+PASS  blocked  door1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  door1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    door1 -> 10.77.30.21        expect=cctv1  got=cctv1
+PASS  reach    door1 -> fd00:4077:30::21   expect=cctv1  got=cctv1
+VERIFY OK  36/36 tests passed
+
+[5/5] Restoring the primary connection...
+python3 pipeline/net.py apply
+PLAN  path=primary  +0 add   -0 remove   ~0 replace   !0 manual   (0 changes)
+APPLY DONE  path=primary  remaining changes after apply: 0
+PRIMARY FLOWS OK: both leaves forward through port 1.
+python3 pipeline/net.py verify
+PASS  reach    st1   -> 10.77.10.12        expect=st2  got=st2
+PASS  reach    st1   -> fd00:4077:10::12   expect=st2  got=st2
+PASS  blocked  st1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs1   -> 10.77.10.12        expect=rs2  got=rs2
+PASS  reach    rs1   -> fd00:4077:10::12   expect=rs2  got=rs2
+PASS  blocked  rs1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    st2   -> 10.77.10.11        expect=st1  got=st1
+PASS  reach    st2   -> fd00:4077:10::11   expect=st1  got=st1
+PASS  blocked  st2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs2   -> 10.77.10.11        expect=rs1  got=rs1
+PASS  reach    rs2   -> fd00:4077:10::11   expect=rs1  got=rs1
+PASS  blocked  rs2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    cctv1 -> 10.77.30.22        expect=door1  got=door1
+PASS  reach    cctv1 -> fd00:4077:30::22   expect=door1  got=door1
+PASS  blocked  door1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  door1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    door1 -> 10.77.30.21        expect=cctv1  got=cctv1
+PASS  reach    door1 -> fd00:4077:30::21   expect=cctv1  got=cctv1
+VERIFY OK  36/36 tests passed
+
+======================================
+ BACKUP PATH TEST PASSED
+======================================
+# exit code: 0

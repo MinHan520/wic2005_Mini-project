@@ -1,0 +1,6 @@
+$ python3 pipeline/net.py apply
+# 08:24:04  proves: C4 re-running changes nothing
+
+PLAN  path=primary  +0 add   -0 remove   ~0 replace   !0 manual   (0 changes)
+APPLY DONE  path=primary  remaining changes after apply: 0
+# exit code: 0

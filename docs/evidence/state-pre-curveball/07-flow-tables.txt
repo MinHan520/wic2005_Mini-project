@@ -1,0 +1,59 @@
+$ flows
+# 08:24:04  proves: C4 every rule has cookie 0x77
+
+== s1
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x77b2f0155b6303f6, duration=3.052s, table=0, n_packets=73, n_bytes=6996, priority=100,in_port=1 actions=output:2
+ cookie=0x77a60714ceba2e2c, duration=3.051s, table=0, n_packets=72, n_bytes=6882, priority=100,in_port=2 actions=output:1
+ cookie=0x777ea9f95e290234, duration=3.051s, table=0, n_packets=0, n_bytes=0, priority=0 actions=drop
+== s2
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x771d0270c6c84d37, duration=3.051s, table=0, n_packets=4, n_bytes=336, priority=100,in_port=1 actions=output:2
+ cookie=0x773525225c24d36b, duration=3.051s, table=0, n_packets=4, n_bytes=340, priority=100,in_port=2 actions=output:1
+ cookie=0x770f800b18a1aee1, duration=3.050s, table=0, n_packets=0, n_bytes=0, priority=0 actions=drop
+== s3
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x777f41c0b7d8cddc, duration=3.051s, table=0, n_packets=1, n_bytes=42, priority=110,arp,in_port=11,dl_src=02:77:10:00:00:11,arp_spa=10.77.10.11 actions=push_vlan:0x8100,set_field:5106->vlan_vid,goto_table:1
+ cookie=0x774094f5e2cdffd8, duration=3.049s, table=0, n_packets=1, n_bytes=42, priority=110,arp,in_port=12,dl_src=02:77:20:00:00:11,arp_spa=10.77.10.11 actions=push_vlan:0x8100,set_field:5116->vlan_vid,goto_table:1
+ cookie=0x7745e984856c3e75, duration=3.051s, table=0, n_packets=0, n_bytes=0, priority=105,arp,in_port=11 actions=drop
+ cookie=0x77cd7563df5fd798, duration=3.049s, table=0, n_packets=0, n_bytes=0, priority=105,arp,in_port=12 actions=drop
+ cookie=0x7796b3831a104cfa, duration=3.050s, table=0, n_packets=60, n_bytes=5702, priority=100,in_port=11,dl_src=02:77:10:00:00:11 actions=push_vlan:0x8100,set_field:5106->vlan_vid,goto_table:1
+ cookie=0x772c8a520954aeed, duration=3.048s, table=0, n_packets=62, n_bytes=5874, priority=100,in_port=12,dl_src=02:77:20:00:00:11 actions=push_vlan:0x8100,set_field:5116->vlan_vid,goto_table:1
+ cookie=0x772de5de189fe666, duration=3.048s, table=0, n_packets=130, n_bytes=12632, priority=100,in_port=1 actions=goto_table:1
+ cookie=0x779647f30fca4066, duration=3.047s, table=0, n_packets=8, n_bytes=680, priority=100,in_port=2 actions=goto_table:1
+ cookie=0x7743eb15d4e073f4, duration=3.047s, table=0, n_packets=0, n_bytes=0, priority=0 actions=drop
+ cookie=0x77f6a69407968111, duration=3.046s, table=1, n_packets=56, n_bytes=5546, priority=200,dl_vlan=1020,dl_dst=02:77:20:00:00:11 actions=pop_vlan,output:12
+ cookie=0x776456d6a58ae225, duration=3.045s, table=1, n_packets=57, n_bytes=5452, priority=200,dl_vlan=1020,dl_dst=02:77:20:00:00:12 actions=output:1
+ cookie=0x775882ae497336e5, duration=3.044s, table=1, n_packets=55, n_bytes=5424, priority=200,dl_vlan=1010,dl_dst=02:77:10:00:00:11 actions=pop_vlan,output:11
+ cookie=0x77801dd42550e382, duration=3.044s, table=1, n_packets=55, n_bytes=5280, priority=200,dl_vlan=1010,dl_dst=02:77:10:00:00:12 actions=output:1
+ cookie=0x7750b7523cc9d9ac, duration=3.045s, table=1, n_packets=13, n_bytes=1090, priority=100,dl_vlan=1020,dl_dst=01:00:00:00:00:00/01:00:00:00:00:00 actions=output:1,pop_vlan,output:12
+ cookie=0x7742649cf8e61f2f, duration=3.043s, table=1, n_packets=11, n_bytes=910, priority=100,dl_vlan=1010,dl_dst=01:00:00:00:00:00/01:00:00:00:00:00 actions=output:1,pop_vlan,output:11
+ cookie=0x7762fd011b8c17e7, duration=3.043s, table=1, n_packets=15, n_bytes=1270, priority=0 actions=drop
+== s4
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x778dabcd80098ef8, duration=3.043s, table=0, n_packets=1, n_bytes=42, priority=110,arp,in_port=11,dl_src=02:77:10:00:00:12,arp_spa=10.77.10.12 actions=push_vlan:0x8100,set_field:5106->vlan_vid,goto_table:1
+ cookie=0x77d5c93df1b218ec, duration=3.042s, table=0, n_packets=1, n_bytes=42, priority=110,arp,in_port=12,dl_src=02:77:20:00:00:12,arp_spa=10.77.10.12 actions=push_vlan:0x8100,set_field:5116->vlan_vid,goto_table:1
+ cookie=0x775854d8e0d7fd93, duration=3.040s, table=0, n_packets=1, n_bytes=42, priority=110,arp,in_port=21,dl_src=02:77:30:00:00:21,arp_spa=10.77.30.21 actions=push_vlan:0x8100,set_field:5126->vlan_vid,goto_table:1
+ cookie=0x77dd8cef3911c943, duration=3.038s, table=0, n_packets=1, n_bytes=42, priority=110,arp,in_port=22,dl_src=02:77:30:00:00:22,arp_spa=10.77.30.22 actions=push_vlan:0x8100,set_field:5126->vlan_vid,goto_table:1
+ cookie=0x7734cd81d10e32a6, duration=3.043s, table=0, n_packets=0, n_bytes=0, priority=105,arp,in_port=11 actions=drop
+ cookie=0x774c633773eb04be, duration=3.041s, table=0, n_packets=0, n_bytes=0, priority=105,arp,in_port=12 actions=drop
+ cookie=0x776ac413ecd47d78, duration=3.040s, table=0, n_packets=0, n_bytes=0, priority=105,arp,in_port=21 actions=drop
+ cookie=0x77baabdc9095fc5c, duration=3.038s, table=0, n_packets=0, n_bytes=0, priority=105,arp,in_port=22 actions=drop
+ cookie=0x77a76e05c6662824, duration=3.042s, table=0, n_packets=59, n_bytes=5588, priority=100,in_port=11,dl_src=02:77:10:00:00:12 actions=push_vlan:0x8100,set_field:5106->vlan_vid,goto_table:1
+ cookie=0x7756cca3a4822659, duration=3.041s, table=0, n_packets=62, n_bytes=5878, priority=100,in_port=12,dl_src=02:77:20:00:00:12 actions=push_vlan:0x8100,set_field:5116->vlan_vid,goto_table:1
+ cookie=0x77a3b4c46843a09c, duration=3.039s, table=0, n_packets=58, n_bytes=5562, priority=100,in_port=21,dl_src=02:77:30:00:00:21 actions=push_vlan:0x8100,set_field:5126->vlan_vid,goto_table:1
+ cookie=0x773e336b87fd1ce8, duration=3.038s, table=0, n_packets=57, n_bytes=5496, priority=100,in_port=22,dl_src=02:77:30:00:00:22 actions=push_vlan:0x8100,set_field:5126->vlan_vid,goto_table:1
+ cookie=0x77b0ec6528b302d6, duration=3.037s, table=0, n_packets=132, n_bytes=12836, priority=100,in_port=1 actions=goto_table:1
+ cookie=0x77e06843b89bef86, duration=3.037s, table=0, n_packets=9, n_bytes=762, priority=100,in_port=2 actions=goto_table:1
+ cookie=0x7780071c2deabfa0, duration=3.036s, table=0, n_packets=0, n_bytes=0, priority=0 actions=drop
+ cookie=0x77092b21e8d77a2c, duration=3.036s, table=1, n_packets=54, n_bytes=5198, priority=200,dl_vlan=1030,dl_dst=02:77:30:00:00:21 actions=pop_vlan,output:21
+ cookie=0x7761241bd023d31c, duration=3.035s, table=1, n_packets=53, n_bytes=5136, priority=200,dl_vlan=1030,dl_dst=02:77:30:00:00:22 actions=pop_vlan,output:22
+ cookie=0x77677e1ff5e1e5da, duration=3.034s, table=1, n_packets=56, n_bytes=5322, priority=200,dl_vlan=1020,dl_dst=02:77:20:00:00:11 actions=output:1
+ cookie=0x773daba38fe98315, duration=3.033s, table=1, n_packets=57, n_bytes=5680, priority=200,dl_vlan=1020,dl_dst=02:77:20:00:00:12 actions=pop_vlan,output:12
+ cookie=0x771ce4e41f4bc8c5, duration=3.032s, table=1, n_packets=55, n_bytes=5204, priority=200,dl_vlan=1010,dl_dst=02:77:10:00:00:11 actions=output:1
+ cookie=0x77a11f80e8e47216, duration=3.031s, table=1, n_packets=55, n_bytes=5500, priority=200,dl_vlan=1010,dl_dst=02:77:10:00:00:12 actions=pop_vlan,output:11
+ cookie=0x77451c9034e4eb53, duration=3.035s, table=1, n_packets=10, n_bytes=808, priority=100,dl_vlan=1030,dl_dst=01:00:00:00:00:00/01:00:00:00:00:00 actions=pop_vlan,output:21,output:22
+ cookie=0x77a9fa01461e8d0f, duration=3.033s, table=1, n_packets=13, n_bytes=1086, priority=100,dl_vlan=1020,dl_dst=01:00:00:00:00:00/01:00:00:00:00:00 actions=output:1,pop_vlan,output:12
+ cookie=0x779fc0422afc3faf, duration=3.030s, table=1, n_packets=11, n_bytes=914, priority=100,dl_vlan=1010,dl_dst=01:00:00:00:00:00/01:00:00:00:00:00 actions=output:1,pop_vlan,output:11
+ cookie=0x7746f1738811c9b8, duration=3.030s, table=1, n_packets=17, n_bytes=1442, priority=0 actions=drop
+# exit code: 0

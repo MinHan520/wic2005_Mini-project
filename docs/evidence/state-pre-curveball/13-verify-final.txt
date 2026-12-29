@@ -1,0 +1,41 @@
+$ python3 pipeline/net.py verify
+# 08:24:14  proves: 36/36 at the end
+
+PASS  reach    st1   -> 10.77.10.12        expect=st2  got=st2
+PASS  reach    st1   -> fd00:4077:10::12   expect=st2  got=st2
+PASS  blocked  st1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs1   -> 10.77.10.12        expect=rs2  got=rs2
+PASS  reach    rs1   -> fd00:4077:10::12   expect=rs2  got=rs2
+PASS  blocked  rs1   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs1   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs1   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    st2   -> 10.77.10.11        expect=st1  got=st1
+PASS  reach    st2   -> fd00:4077:10::11   expect=st1  got=st1
+PASS  blocked  st2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  st2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  st2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  reach    rs2   -> 10.77.10.11        expect=rs1  got=rs1
+PASS  reach    rs2   -> fd00:4077:10::11   expect=rs1  got=rs1
+PASS  blocked  rs2   -> 10.77.30.21        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::21   expect=no answer  got=no answer
+PASS  blocked  rs2   -> 10.77.30.22        expect=no answer  got=no answer
+PASS  blocked  rs2   -> fd00:4077:30::22   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  cctv1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  cctv1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    cctv1 -> 10.77.30.22        expect=door1  got=door1
+PASS  reach    cctv1 -> fd00:4077:30::22   expect=door1  got=door1
+PASS  blocked  door1 -> 10.77.10.11        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::11   expect=no answer  got=no answer
+PASS  blocked  door1 -> 10.77.10.12        expect=no answer  got=no answer
+PASS  blocked  door1 -> fd00:4077:10::12   expect=no answer  got=no answer
+PASS  reach    door1 -> 10.77.30.21        expect=cctv1  got=cctv1
+PASS  reach    door1 -> fd00:4077:30::21   expect=cctv1  got=cctv1
+VERIFY OK  36/36 tests passed
+# exit code: 0

@@ -1,0 +1,5 @@
+$ python3 pipeline/net.py check
+# 08:24:03  proves: C1 intent passes YANG + rules
+
+CHECK OK  intent/teras-hub.yaml
+# exit code: 0

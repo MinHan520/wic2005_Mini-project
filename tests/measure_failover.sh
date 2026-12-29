@@ -185,8 +185,11 @@ measure_one() {
             return 1
         fi
     else
-        python3 tools/l2_mode.py >"logs/l2-measure.log" 2>&1 &
+        rm -f "logs/l2-measure.log"
+        echo "L2/RSTP harness: TERAS_API=${TERAS_API:-<unset>} logs/l2-measure.log" > "logs/l2-measure.log"
+        python3 tools/l2_mode.py >>"logs/l2-measure.log" 2>&1 &
         L2_PID=$!
+        echo "L2/RSTP harness pid=$L2_PID" >> "logs/l2-measure.log"
         for _ in {1..600}; do
             grep -q 'L2/RSTP MODE ACTIVE' logs/l2-measure.log 2>/dev/null && break
             if ! kill -0 "$L2_PID" 2>/dev/null; then
@@ -198,6 +201,8 @@ measure_one() {
         done
         if ! grep -q 'L2/RSTP MODE ACTIVE' logs/l2-measure.log 2>/dev/null; then
             cat logs/l2-measure.log
+            echo "L2/RSTP harness diagnostics:"
+            ps -o pid=,stat=,cmd= -p "$L2_PID" 2>/dev/null || echo "process $L2_PID is not running"
             echo "ERROR: L2/RSTP mode did not become active."
             return 1
         fi

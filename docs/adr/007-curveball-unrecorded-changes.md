@@ -1,6 +1,6 @@
 # ADR-007: Audit the live switch rules in every verify
 
-Date: [date the group decides]   Owner: Min Han   Part: Curveball   Status: Proposed
+Date: 2026-12-31   Owner: Min Han   Part: Curveball   Status: Accepted
 
 ## 1. Decision and why it matters to Teras Hub
 
@@ -25,7 +25,7 @@ Our checks missed the leak for two reasons:
 
 ## 3. Choice and evidence
 
-[Group to confirm] We chose B.
+We chose B.
 
 - s2 edit: keep the rule and restore its label. Its match and action equal the intent.
 - s4 edit: reverse it. It is not in the intent, breaks building isolation, and was used.

@@ -2,7 +2,7 @@
 ## Teras Hub Network (WIC2005 Mini-Project)
 
 ### Rebuild everything from scratch
-Start Ryu first (Step 5), then inside the course container (Step 6):
+Start Ryu first (Step 1), then inside the course container (Step 3):
 ```bash
 apt-get update && apt-get install -y make   # once per new course container
 make setup      # once per new course container
@@ -31,6 +31,40 @@ Daily change workflow after editing `intent/teras-hub.yaml`: `make deploy`
 - Commit on the day you do the work (no back-dating); commit each ADR on the day the decision is made
 - Only Min edits `pipeline/`, `intent/`, `yang/` - ask him (or open a pull request) for changes there
 - Never commit passwords or tokens (run `make hooks` once - it blocks them)
+
+---
+
+### Curveball: two changes without a record
+
+**Problem.** Two switch rules were changed by hand, outside the pipeline, with no record:
+
+| Switch | Change | Effect | Decision |
+|---|---|---|---|
+| s2 (core2) | Fake label (cookie) on an existing rule | Traffic unchanged, origin hidden | Keep the rule, restore its label |
+| s4 (leaf2) | New rule: start-up frames (tag 1010) for `cctv1` go out of port 21 | Start-up can send to the CCTV camera | Reverse it |
+
+**Cause.** The controller preserves manual rules, and our checks missed the problem: `plan` trusted the label,
+and `verify` only checked who answers. The leak was one-way, so all 36 tests still passed.
+
+**Options compared.** (A) remove the rules once, (B) audit the live rules in every `verify`, (C) log every
+installed rule, (D) delete unknown rules automatically. We chose **B**: see
+[ADR-007](docs/adr/007-curveball-unrecorded-changes.md).
+
+**Fix.** `make verify` now also compares every live rule with the intent and traces who can reach whom. It fails
+if a rule differs or a tenant can reach another tenant. `make reverse` restores the intent through the controller API.
+
+**Proof** (real network, 2026-12-31, full output in [05-auto-check.txt](docs/curveball/05-auto-check.txt)):
+
+| Step | Result | Evidence |
+|---|---|---|
+| 1. Clean network | 0 differences, 0 leaks | [report](docs/curveball/fix-run/0-before/report.md) |
+| 2. Both edits made, old check | 36/36 passed, leak missed | [output](docs/curveball/fix-run/2-old-verify.txt) |
+| 3. Investigation tool | Both edits found, 1 leak: st2 -> cctv1, 3 packets | [report](docs/curveball/fix-run/3-edits/report.md) |
+| 4. Fixed through the pipeline | 0 differences, 0 leaks, 36/36 passed | [fix](docs/curveball/fix-run/4-reverse.txt), [verify](docs/curveball/fix-run/4-verify.txt) |
+| 5. Both edits made again | `make verify` **fails** and names both rules | [output](docs/curveball/fix-run/5-new-verify.txt) |
+| 6. Cleaned up | Network matches the intent | [report](docs/curveball/fix-run/6-clean/report.md) |
+
+Run it again on a running network: `make test-curveball`
 
 ---
 
@@ -104,7 +138,7 @@ You need **3 terminals**:
 
 | Terminal | Prompt | Used for |
 |---|---|---|
-| ① Ryu | `root@<id>:/#` | Controller from Step 5 — leave it running |
+| ① Ryu | `root@<id>:/#` | Controller from Step 1 — leave it running |
 | ② Mininet | `root@<id>:/lab#` → `mininet>` | The network |
 | ③ Your machine | `...%` or `$` | `curl` checks, `git` |
 
@@ -154,7 +188,7 @@ Controller API OK at http://host.docker.internal:8080
 
 ### Step 4 — Run the Teras Hub network
 
-Needs Ryu running (Step 5) and terminal ② inside the course container:
+Needs Ryu running (Step 1) and terminal ② inside the course container:
 ```bash
 make rebuild
 ```

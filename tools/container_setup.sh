@@ -19,5 +19,5 @@ echo "Controller IP for Mininet: ${TERAS_CTRL_IP:-not set}"
 if curl -sf "${TERAS_API:-http://127.0.0.1:8080}/stats/switches" > /dev/null; then
   echo "Controller API OK at ${TERAS_API}"
 else
-  echo "Controller API NOT reachable at ${TERAS_API} - start Ryu first (README Step 5)"
+  echo "Controller API NOT reachable at ${TERAS_API} - start Ryu first (README Step 1)"
 fi

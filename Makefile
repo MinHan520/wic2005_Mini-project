@@ -3,7 +3,7 @@
 PY         ?= python3
 SUDO       := $(shell [ "$$(id -u)" = 0 ] || echo sudo)
 
-# Ryu runs in its OWN container (README Step 5). Inside the course container the
+# Ryu runs in its OWN container (README Step 1). Inside the course container the
 # Mac is reached as host.docker.internal; elsewhere we fall back to 127.0.0.1.
 # Override if needed:  make rebuild TERAS_CTRL_IP=1.2.3.4 TERAS_API=http://1.2.3.4:8080
 DOCKER_HOST_IP := $(shell getent ahostsv4 host.docker.internal 2>/dev/null | awk 'NR==1 {print $$1}')
@@ -28,7 +28,7 @@ setup:                                           ## once per new course containe
 controller:                                      ## only CHECKS Ryu is up (it runs in its own container)
 	@curl -sf $(TERAS_API)/stats/switches > /dev/null \
 	  && echo "CONTROLLER OK at $(TERAS_API)" \
-	  || { echo "Controller NOT reachable at $(TERAS_API) - start Ryu first (README Step 5)"; exit 1; }
+	  || { echo "Controller NOT reachable at $(TERAS_API) - start Ryu first (README Step 1)"; exit 1; }
 
 up:
 	mkdir -p logs

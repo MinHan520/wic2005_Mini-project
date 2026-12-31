@@ -34,7 +34,7 @@ Daily change workflow after editing `intent/teras-hub.yaml`: `make deploy`
 
 ---
 
-### Step 5 — Install tools & start the controller
+### Step 1 — Install tools & start the controller
 
 **Why**
 - `yanglint` (libyang) = standard YANG validator → checks our models/data are valid.
@@ -98,7 +98,7 @@ curl -s localhost:8080/stats/switches
 
 ---
 
-### Step 6 — Connect Mininet to the controller
+### Step 2 — Connect Mininet to the controller
 
 You need **3 terminals**:
 
@@ -134,7 +134,7 @@ curl -s localhost:8080/stats/flow/1       # expect: {"1": []}
 
 ---
 
-### Step 7 — Prepare the course container (every time you start it)
+### Step 3 — Prepare the course container (every time you start it)
 
 The course container is started with `--rm`, so installed tools are lost on exit.
 In terminal ② (prompt `root@...:/lab#`):
@@ -152,7 +152,7 @@ Controller API OK at http://host.docker.internal:8080
 - The Makefile finds Ryu through `host.docker.internal` automatically (no exports needed).
 - If yanglint can't be installed in the container, run `make check` on your Mac instead (Option B tools).
 
-### Step 8 — Run the Teras Hub network
+### Step 4 — Run the Teras Hub network
 
 Needs Ryu running (Step 5) and terminal ② inside the course container:
 ```bash
@@ -176,7 +176,7 @@ make down                                   # stop Mininet, watcher, monitor
 
 ### Project status and who works on what next
 
-Starter files: Min shares `teras-hub-starter.zip` (not in the repo). Use the **latest** copy
+Starter files: Min Han shares `teras-hub-starter.zip` (not in the repo). Use the **latest** copy
 (its `tools/` folder must contain `container_setup.sh`). On your Mac:
 ```bash
 cd ~/Downloads && unzip -o teras-hub-starter.zip        # gives ~/Downloads/teras-hub/
@@ -189,21 +189,21 @@ Each member copies **only their own files** from `$S`, tests them, and commits t
 
 | # | Who | Commit (files from `$S`) | Needs first | Status |
 |---|---|---|---|---|
-| 1 | Min | `README.md`, `.gitignore` | - | ✅ done |
-| 2 | Min | `intent/teras-hub.yaml`, `yang/teras-hub.yang` | 1 | ✅ done |
-| 3 | Min | `pipeline/net.py` | 2 | ✅ done |
-| 4 | Min | `tests/bad-intent/*.yaml`, `tests/test_bad_intent.sh` | 3 | ✅ done |
-| 5 | Min | `docs/adr/000-template.md`, `docs/adr/001-c1-intent-schema.md` | 4 | ✅ done |
-| 6 | Min | `Makefile`, `tools/mx`, `tools/container_setup.sh`, `tests/fake_controller.py` | 3 | ✅ done |
+| 1 | Min Han | `README.md`, `.gitignore` | - | ✅ done |
+| 2 | Min Han | `intent/teras-hub.yaml`, `yang/teras-hub.yang` | 1 | ✅ done |
+| 3 | Min Han | `pipeline/net.py` | 2 | ✅ done |
+| 4 | Min Han | `tests/bad-intent/*.yaml`, `tests/test_bad_intent.sh` | 3 | ✅ done |
+| 5 | Min Han | `docs/adr/000-template.md`, `docs/adr/001-c1-intent-schema.md` | 4 | ✅ done |
+| 6 | Min Han | `Makefile`, `tools/mx`, `tools/container_setup.sh`, `tests/fake_controller.py` | 3 | ✅ done |
 | 7 | Huang Jie | `topo/teras.py` | 6 | ✅ done |
-| - | Min + Huang Jie | **first `make rebuild` together**, fix anything that breaks | 7 | ✅ done |
+| - | Min Han + Huang Jie | **first `make rebuild` together**, fix anything that breaks | 7 | ✅ done |
 | 8 | Huang Jie | `tests/test_backup_path.sh` | 7 | ✅ done |
 | 9 | Saad | `tools/failover_watch.py` | 7 | ✅ done |
 | 10 | Saad | `tools/l2_mode.py`, `tests/measure_failover.sh` | 9 | ✅ done |
 | 11 | Adith | `tools/hooks/pre-commit`, `tests/test_secret_hook.sh` | 1 | ✅ done |
 | 12 | Adith | `monitor/monitor.py` | 7 | ✅ done |
 | 13 | Adith | `tests/test_port_security.sh` | 7 | ✅ done |
-| 14 | Min | `docs/adr/003-c4-pipeline.md` (with real outputs) | first rebuild | ✅ done |
+| 14 | Min Han | `docs/adr/003-c4-pipeline.md` (with real outputs) | first rebuild | ✅ done |
 | 15 | each owner | ADR-002 (Huang Jie), ADR-004 (Saad), ADR-005 + 006 (Adith) - after testing | their tests | ✅ done |
 
 
@@ -244,13 +244,13 @@ git push
 ### Repo map
 | Path | What | Owner |
 |---|---|---|
-| `intent/teras-hub.yaml` | Desired state - the ONLY place to change the network | Min |
-| `yang/teras-hub.yang` | Schema that rejects bad intent | Min |
-| `pipeline/net.py` | check -> plan -> apply -> verify | Min |
-| `Makefile` | `setup`, `rebuild`, `deploy` and helpers | Min |
+| `intent/teras-hub.yaml` | Desired state - the ONLY place to change the network | Min Han |
+| `yang/teras-hub.yang` | Schema that rejects bad intent | Min Han |
+| `pipeline/net.py` | check -> plan -> apply -> verify | Min Han |
+| `Makefile` | `setup`, `rebuild`, `deploy` and helpers | Min Han |
 | `topo/teras.py` | Mininet topology built from the intent | Huang Jie |
 | `tools/failover_watch.py`, `tools/l2_mode.py` | C3 OpenFlow failover / traditional VLAN + RSTP | Saad |
-| `tools/investigate.py`, `curveball.mk`, `tests/test_curveball.sh` | Curveball: investigation tool, audit inside `make verify`, test | Min |
+| `tools/investigate.py`, `curveball.mk`, `tests/test_curveball.sh` | Curveball: investigation tool, audit inside `make verify`, test | Min Han |
 | `docs/curveball/` | Curveball evidence | all |
 | `monitor/monitor.py` | C5 dashboard (port 9000) + auto-fix | Adith |
 | `tools/hooks/pre-commit` | C6 secret blocking (`make hooks`) | Adith |
@@ -260,6 +260,6 @@ git push
 ### AI use
 | Tool | What it did |
 |---|---|
-| Claude (Anthropic) | Drafted the first version of the YANG model, pipeline, topology, failover, monitor and security scripts and the setup guide; we reviewed, ran, tested and changed them, and all results come from our own runs |
-| Claude (Anthropic) | Curveball: drafted the investigation tool, the audit check, its test and ADR-007; planned the exercise and drafted the two example edits |
-| Claude (Anthropic) | Drafted report sections, the presentation slides and speaking scripts, which we edited |
+| Claude | Provided Advice for the YANG model, pipeline, topology, failover, monitor and security scripts and the setup guide; we reviewed, ran, tested and changed them, and all results come from our own runs |
+| Claude | Curveball: drafted the investigation tool, the audit check, its test and ADR-007; planned the exercise and drafted the two example edits |
+| Claude | Assisted in generating presentation slides |

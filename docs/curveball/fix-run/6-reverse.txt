@@ -1,0 +1,6 @@
+python3 pipeline/net.py apply --fix-drift
+PLAN  path=primary  +1 add   -1 remove   ~0 replace   !1 manual   (2 changes)
+  + s2 t0 p100 {"in_port": 2} -> ['OUTPUT:1']
+  - s2 t0 p100 cookie=0x7700000000000abc
+  ! MANUAL CHANGE on s4: t1 p300 match={"dl_dst": "02:77:30:00:00:21", "dl_vlan": "1010"} actions=['POP_VLAN', 'OUTPUT:21'] cookie=0x0
+APPLY DONE  path=primary  remaining changes after apply: 0

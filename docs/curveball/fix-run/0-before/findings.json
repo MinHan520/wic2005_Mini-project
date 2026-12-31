@@ -1,0 +1,183 @@
+{
+ "path": "primary",
+ "plan": {
+  "add": 0,
+  "remove": 0,
+  "replace": 0,
+  "drift": 0,
+  "missing_switches": 0,
+  "path": "primary"
+ },
+ "findings": [],
+ "leaks": [],
+ "reachability": [
+  {
+   "from": "st1",
+   "probe": "ARP broadcast",
+   "reached": "st2",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s3 t0 p110 cookie 0x777f41c0b7d8cddc",
+    "s3 t1 p100 cookie 0x7742649cf8e61f2f",
+    "s1 t0 p100 cookie 0x77b2f0155b6303f6",
+    "s4 t0 p100 cookie 0x77b0ec6528b302d6",
+    "s4 t1 p100 cookie 0x779fc0422afc3faf",
+    "-> st2"
+   ]
+  },
+  {
+   "from": "st1",
+   "probe": "IPv4 to st2",
+   "reached": "st2",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s3 t0 p100 cookie 0x7796b3831a104cfa",
+    "s3 t1 p200 cookie 0x77801dd42550e382",
+    "s1 t0 p100 cookie 0x77b2f0155b6303f6",
+    "s4 t0 p100 cookie 0x77b0ec6528b302d6",
+    "s4 t1 p200 cookie 0x77a11f80e8e47216",
+    "-> st2"
+   ]
+  },
+  {
+   "from": "rs1",
+   "probe": "ARP broadcast",
+   "reached": "rs2",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s3 t0 p110 cookie 0x774094f5e2cdffd8",
+    "s3 t1 p100 cookie 0x7750b7523cc9d9ac",
+    "s1 t0 p100 cookie 0x77b2f0155b6303f6",
+    "s4 t0 p100 cookie 0x77b0ec6528b302d6",
+    "s4 t1 p100 cookie 0x77a9fa01461e8d0f",
+    "-> rs2"
+   ]
+  },
+  {
+   "from": "rs1",
+   "probe": "IPv4 to rs2",
+   "reached": "rs2",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s3 t0 p100 cookie 0x772c8a520954aeed",
+    "s3 t1 p200 cookie 0x776456d6a58ae225",
+    "s1 t0 p100 cookie 0x77b2f0155b6303f6",
+    "s4 t0 p100 cookie 0x77b0ec6528b302d6",
+    "s4 t1 p200 cookie 0x773daba38fe98315",
+    "-> rs2"
+   ]
+  },
+  {
+   "from": "st2",
+   "probe": "ARP broadcast",
+   "reached": "st1",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s4 t0 p110 cookie 0x778dabcd80098ef8",
+    "s4 t1 p100 cookie 0x779fc0422afc3faf",
+    "s1 t0 p100 cookie 0x77a60714ceba2e2c",
+    "s3 t0 p100 cookie 0x772de5de189fe666",
+    "s3 t1 p100 cookie 0x7742649cf8e61f2f",
+    "-> st1"
+   ]
+  },
+  {
+   "from": "st2",
+   "probe": "IPv4 to st1",
+   "reached": "st1",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s4 t0 p100 cookie 0x77a76e05c6662824",
+    "s4 t1 p200 cookie 0x771ce4e41f4bc8c5",
+    "s1 t0 p100 cookie 0x77a60714ceba2e2c",
+    "s3 t0 p100 cookie 0x772de5de189fe666",
+    "s3 t1 p200 cookie 0x775882ae497336e5",
+    "-> st1"
+   ]
+  },
+  {
+   "from": "rs2",
+   "probe": "ARP broadcast",
+   "reached": "rs1",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s4 t0 p110 cookie 0x77d5c93df1b218ec",
+    "s4 t1 p100 cookie 0x77a9fa01461e8d0f",
+    "s1 t0 p100 cookie 0x77a60714ceba2e2c",
+    "s3 t0 p100 cookie 0x772de5de189fe666",
+    "s3 t1 p100 cookie 0x7750b7523cc9d9ac",
+    "-> rs1"
+   ]
+  },
+  {
+   "from": "rs2",
+   "probe": "IPv4 to rs1",
+   "reached": "rs1",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s4 t0 p100 cookie 0x7756cca3a4822659",
+    "s4 t1 p200 cookie 0x77677e1ff5e1e5da",
+    "s1 t0 p100 cookie 0x77a60714ceba2e2c",
+    "s3 t0 p100 cookie 0x772de5de189fe666",
+    "s3 t1 p200 cookie 0x77f6a69407968111",
+    "-> rs1"
+   ]
+  },
+  {
+   "from": "cctv1",
+   "probe": "ARP broadcast",
+   "reached": "door1",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s4 t0 p110 cookie 0x775854d8e0d7fd93",
+    "s4 t1 p100 cookie 0x77451c9034e4eb53",
+    "-> door1"
+   ]
+  },
+  {
+   "from": "cctv1",
+   "probe": "IPv4 to door1",
+   "reached": "door1",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s4 t0 p100 cookie 0x77a3b4c46843a09c",
+    "s4 t1 p200 cookie 0x7761241bd023d31c",
+    "-> door1"
+   ]
+  },
+  {
+   "from": "door1",
+   "probe": "ARP broadcast",
+   "reached": "cctv1",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s4 t0 p110 cookie 0x77dd8cef3911c943",
+    "s4 t1 p100 cookie 0x77451c9034e4eb53",
+    "-> cctv1"
+   ]
+  },
+  {
+   "from": "door1",
+   "probe": "IPv4 to cctv1",
+   "reached": "cctv1",
+   "cross_tenant": false,
+   "uncertain": false,
+   "path": [
+    "s4 t0 p100 cookie 0x773e336b87fd1ce8",
+    "s4 t1 p200 cookie 0x77092b21e8d77a2c",
+    "-> cctv1"
+   ]
+  }
+ ]
+}

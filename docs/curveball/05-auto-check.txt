@@ -1,0 +1,68 @@
+Curveball test  2026-12-31 03:05:33 UTC
+
+=== 0. The network is clean before the edits ===
+PASS  live rules match the intent
+
+=== 1. Make both edits outside the pipeline, and use the s4 rule ===
+3 packets transmitted, 0 received, 100% packet loss, time 2042ms
+
+
+=== 2. The old check on its own ===
+VERIFY OK  36/36 tests passed
+PASS  old verify misses the leak (exit 0)
+
+=== 3. The investigation finds both edits ===
+## 2. Rule-by-rule comparison with the intent: 2 difference(s)
+
+| # | Switch | Kind | Table/prio | Match | Actions on switch | Cookie | Looks like pipeline cookie? | Installed (s ago) | Packets |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | s2 | LABEL CHANGED | t0 p100 | `{"in_port": 2}` | `['OUTPUT:1']` | 0x7700000000000abc | yes | 3 | 9 |
+| 2 | s4 | UNRECORDED RULE | t1 p300 | `{"dl_dst": "02:77:30:00:00:21", "dl_vlan": "1010"}` | `['POP_VLAN', 'OUTPUT:21']` | 0x0 | no | 3 | 3 |
+
+- **#1 LABEL CHANGED**: same match and actions as the intent; only the cookie/label differs; intent cookie 0x773525225c24d36b
+- **#2 UNRECORDED RULE**: rule exists on the switch but the intent never produces it
+
+## 3. Who can reach whom through the live rules: 1 cross-tenant path(s)
+
+| From | Probe | Reached | Path (rules used) |
+|---|---|---|---|
+| st2 | IPv4 to cctv1 | **cctv1** | s4 t0 p100 cookie 0x77a76e05c6662824 / s4 t1 p300 cookie 0x0 / -> cctv1 |
+
+## 4. Was anything used?
+
+Packet counters on rules that differ from the intent (packets > 0 means traffic actually matched them):
+
+- s2 t0 p100 cookie 0x7700000000000abc: 9 packets, 670 bytes, installed 3 s ago
+- s4 t1 p300 cookie 0x0: 3 packets, 294 bytes, installed 3 s ago
+
+PASS  tenant leak found (exit 3)
+PASS  s2 label edit named
+PASS  s4 rule named
+
+=== 4. Fix through the pipeline (make reverse, then make verify) ===
+python3 pipeline/net.py apply --fix-drift
+PLAN  path=primary  +1 add   -1 remove   ~0 replace   !1 manual   (2 changes)
+  + s2 t0 p100 {"in_port": 2} -> ['OUTPUT:1']
+  - s2 t0 p100 cookie=0x7700000000000abc
+  ! MANUAL CHANGE on s4: t1 p300 match={"dl_dst": "02:77:30:00:00:21", "dl_vlan": "1010"} actions=['POP_VLAN', 'OUTPUT:21'] cookie=0x0
+APPLY DONE  path=primary  remaining changes after apply: 0
+PASS  pipeline restored the intent (exit 0)
+## 2. Rule-by-rule comparison with the intent: 0 difference(s)
+## 3. Who can reach whom through the live rules: 0 cross-tenant path(s)
+VERIFY OK  36/36 tests passed
+PASS  audit and all IP tests pass after the fix (exit 0)
+
+=== 5. Re-create both edits: the new check must catch them ===
+| 1 | s2 | LABEL CHANGED | t0 p100 | `{"in_port": 2}` | `['OUTPUT:1']` | 0x7700000000000abc | yes | 0 | 9 |
+| 2 | s4 | UNRECORDED RULE | t1 p300 | `{"dl_dst": "02:77:30:00:00:21", "dl_vlan": "1010"}` | `['POP_VLAN', 'OUTPUT:21']` | 0x0 | no | 0 | 0 |
+- **#1 LABEL CHANGED**: same match and actions as the intent; only the cookie/label differs; intent cookie 0x773525225c24d36b
+- **#2 UNRECORDED RULE**: rule exists on the switch but the intent never produces it
+## 3. Who can reach whom through the live rules: 1 cross-tenant path(s)
+make: *** [curveball.mk:4: audit] Error 3
+PASS  make verify now fails and names the rule
+
+=== 6. Clean up through the pipeline ===
+PASS  network matches the intent again (exit 0)
+
+CURVEBALL TEST PASSED
+The failover watcher and monitor were stopped: run make watch and make monitor to restart them.

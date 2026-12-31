@@ -71,3 +71,5 @@ down:
 	-$(SUDO) pkill -f "[t]opo/teras.py"
 	-$(SUDO) mn -c > /dev/null 2>&1
 	sleep 1
+
+include curveball.mk

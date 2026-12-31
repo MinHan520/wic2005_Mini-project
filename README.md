@@ -294,6 +294,6 @@ git push
 ### AI use
 | Tool | What it did |
 |---|---|
-| Claude | Provided Advice for the YANG model, pipeline, topology, failover, monitor and security scripts and the setup guide; we reviewed, ran, tested and changed them, and all results come from our own runs |
+| Claude | Provided drafts and suggestions for the YANG model, pipeline, topology, failover, monitor and security scripts and the setup guide; we reviewed, ran, tested and changed them, and all results come from our own runs |
 | Claude | Curveball: drafted the investigation tool, the audit check, its test and ADR-007; planned the exercise and drafted the two example edits |
 | Claude | Assisted in generating presentation slides |

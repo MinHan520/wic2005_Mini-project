@@ -16,7 +16,7 @@ building systems (CCTV, door access).
 Chose A. YANG is the course's modelling language (Week 8) and expresses our key
 rules directly: unique tag, unique MAC, address pattern 10.77.x, leafref for
 tenant names, a must rule for building isolation. Evidence: tests/test_bad_intent.sh
-rejects all 6 bad files (output in report appendix A, commit <hash>).
+rejects all 6 bad files (docs/evidence/c1-bad-intent.txt, commit 5458822).
 Rules YANG cannot express cleanly (host IP inside its tenant prefix) are in Python.
 
 ## 4. Costs and what would make us change

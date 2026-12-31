@@ -164,6 +164,9 @@ Useful commands:
 ```bash
 make plan                                   # what would change (exit 2 = manual change found)
 make deploy                                 # check -> plan -> apply -> verify
+make audit                                  # compare live rules with the intent, find tenant leaks
+make reverse                                # remove hand-made rules (read logs/audit/report.md first)
+make test-curveball                         # re-create both unrecorded edits, fix them, catch them again
 tools/mx st1 curl -s 10.77.10.12/id         # run a command inside Mininet host st1 -> "st2"
 ovs-ofctl -O OpenFlow13 dump-flows s3       # flows on leaf1
 make down                                   # stop Mininet, watcher, monitor
@@ -201,7 +204,7 @@ Each member copies **only their own files** from `$S`, tests them, and commits t
 | 12 | Adith | `monitor/monitor.py` | 7 | ✅ done |
 | 13 | Adith | `tests/test_port_security.sh` | 7 | ✅ done |
 | 14 | Min | `docs/adr/003-c4-pipeline.md` (with real outputs) | first rebuild | ✅ done |
-| 15 | each owner | ADR-002 (Huang Jie), ADR-004 (Saad), ADR-005 + 006 (Adith) - after testing | their tests | 004, 005 done · 002, 006 pending |
+| 15 | each owner | ADR-002 (Huang Jie), ADR-004 (Saad), ADR-005 + 006 (Adith) - after testing | their tests | ✅ done |
 
 
 **Offline testing without Mininet (course container ②, any member):**
@@ -247,6 +250,8 @@ git push
 | `Makefile` | `setup`, `rebuild`, `deploy` and helpers | Min |
 | `topo/teras.py` | Mininet topology built from the intent | Huang Jie |
 | `tools/failover_watch.py`, `tools/l2_mode.py` | C3 OpenFlow failover / traditional VLAN + RSTP | Saad |
+| `tools/investigate.py`, `curveball.mk`, `tests/test_curveball.sh` | Curveball: investigation tool, audit inside `make verify`, test | Min |
+| `docs/curveball/` | Curveball evidence | all |
 | `monitor/monitor.py` | C5 dashboard (port 9000) + auto-fix | Adith |
 | `tools/hooks/pre-commit` | C6 secret blocking (`make hooks`) | Adith |
 | `tests/` | bad-intent files, fake controller, test scripts | each owner |
@@ -256,3 +261,5 @@ git push
 | Tool | What it did |
 |---|---|
 | Claude (Anthropic) | Drafted the first version of the YANG model, pipeline, topology, failover, monitor and security scripts and the setup guide; we reviewed, ran, tested and changed them, and all results come from our own runs |
+| Claude (Anthropic) | Curveball: drafted the investigation tool, the audit check, its test and ADR-007; planned the exercise and drafted the two example edits |
+| Claude (Anthropic) | Drafted report sections, the presentation slides and speaking scripts, which we edited |

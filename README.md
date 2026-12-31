@@ -60,6 +60,7 @@ if a rule differs or a tenant can reach another tenant. `make reverse` restores 
 | 1. Clean network | 0 differences, 0 leaks | [report](docs/curveball/fix-run/0-before/report.md) |
 | 2. Both edits made, old check | 36/36 passed, leak missed | [output](docs/curveball/fix-run/2-old-verify.txt) |
 | 3. Investigation tool | Both edits found, 1 leak: st2 -> cctv1, 3 packets | [report](docs/curveball/fix-run/3-edits/report.md) |
+| 3b. C5 monitor during the leak | startup traffic spikes to ~33 kbit/s (07:04–07:05) while other tenants stay ~0.8; manual flow flagged (manual=1), never auto-removed | [csv](docs/curveball/monitor-attack.csv), [dashboard](docs/curveball/monitor-attack.png) |
 | 4. Fixed through the pipeline | 0 differences, 0 leaks, 36/36 passed | [fix](docs/curveball/fix-run/4-reverse.txt), [verify](docs/curveball/fix-run/4-verify.txt) |
 | 5. Both edits made again | `make verify` **fails** and names both rules | [output](docs/curveball/fix-run/5-new-verify.txt) |
 | 6. Cleaned up | Network matches the intent | [report](docs/curveball/fix-run/6-clean/report.md) |

@@ -42,5 +42,4 @@ built for T2-T6 hold up against AI-driven attacks, and where they do not.
 ## References
 1. Anthropic (2025). Disrupting the first reported AI-orchestrated cyber espionage campaign. https://www.anthropic.com/news/disrupting-AI-espionage
 2. GitGuardian (2026). The State of Secrets Sprawl 2026 (industry report). https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026/
-3. Spracklen, J. et al. (2025). We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs. USENIX Security. arXiv:2406.10279
-4. OWASP GenAI Security Project (2025). LLM01:2025 Prompt Injection. https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+3. OWASP GenAI Security Project (2025). LLM01:2025 Prompt Injection. https://genai.owasp.org/llmrisk/llm01-prompt-injection/
